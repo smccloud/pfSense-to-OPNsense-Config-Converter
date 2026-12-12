@@ -54,7 +54,7 @@ See [SPECIFICATION.md](SPECIFICATION.md) for the full privacy and security requi
 | Area | Intended support |
 | --- | --- |
 | System identity, DNS, NTP, timezone | Supported |
-| Interfaces, VLANs, bridges, LAGGs | Partial, with mandatory NIC mapping |
+| Interfaces, VLANs, bridges, LAGGs | Partial, with mandatory manual NIC mapping |
 | Gateways and static routes | Supported / partial |
 | DHCPv4, DHCPv6, router advertisements | Partial |
 | DNS Resolver and host overrides | Partial |
