@@ -51,21 +51,25 @@ See [SPECIFICATION.md](SPECIFICATION.md) for the full privacy and security requi
 
 ## Scope at a glance
 
+The conversion goal is maximum safe coverage: convert as much of the source configuration as possible, including through guided manual mapping where the target needs values that cannot be known in advance. Every partial, mapped, or omitted item must appear in the compatibility report.
+
 | Area | Intended support |
 | --- | --- |
-| System identity, DNS, NTP, timezone | Supported |
-| Interfaces, VLANs, bridges, LAGGs | Partial, with mandatory manual NIC mapping |
-| Gateways and static routes | Supported / partial |
-| DHCPv4, DHCPv6, router advertisements | Partial |
-| DNS Resolver and host overrides | Partial |
-| Aliases | Supported |
-| Firewall rules and schedules | Partial |
-| NAT port forwards and outbound NAT | Partial |
-| Certificates, CAs, and CRLs | Partial, with private-key warning |
-| Local users and groups | Partial, without password migration |
-| OpenVPN and IPsec | Partial |
-| Installed packages, traffic shaping, HA sync, captive portal | Not migrated |
-| Logs, leases, states, graphs, widgets | Not migrated |
+| System identity, DNS, NTP, timezone | Convert as much as possible; review target-specific settings |
+| Interfaces, VLANs, bridges, LAGGs | Convert as much as possible; mandatory manual NIC mapping |
+| Gateways and static routes | Convert as much as possible; manually review unsupported combinations |
+| DHCPv4, DHCPv6, router advertisements | Convert as much as possible; manually review advanced options |
+| DNS Resolver and host overrides | Convert as much as possible; manually review unsupported directives |
+| Aliases | Convert |
+| Firewall rules and schedules | Convert as much as possible; unresolved rules are disabled and reported |
+| NAT port forwards and outbound NAT | Convert as much as possible; manually review advanced cases |
+| Certificates, CAs, and CRLs | Convert as much as possible; review and reissue where needed |
+| Local users and groups | Convert identities and group membership; manually reset passwords and API keys |
+| OpenVPN and IPsec | Convert as much as possible; manually validate tunnels and certificates |
+| Installed packages, traffic shaping, HA sync, captive portal | Manually map where a safe target equivalent exists; otherwise report and configure manually |
+| Logs, leases, states, graphs, widgets | Runtime or non-configuration data; not converted |
+
+Maximum coverage is not the same as a lossless migration. The report identifies every manual, partial, or omitted item. Manual mapping is mandatory where target-specific values cannot be determined safely, especially physical interface names.
 
 Source and target support is versioned. The primary target is OPNsense 26.7.x, with pfSense CE 2.7.x and 2.8.x as the primary source baselines.
 
