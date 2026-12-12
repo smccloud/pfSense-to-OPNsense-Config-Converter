@@ -235,6 +235,8 @@ The project is in its design phase, so the most useful contributions are:
 - UI, accessibility, and privacy review
 - OPNsense import test results
 
+> **Issue tracking:** GitHub issues will be synchronized to OpenProject. Keep issue titles and descriptions clear and free of secrets, credentials, private keys, public IP addresses, and other sensitive configuration data.
+
 Do not commit real credentials, private keys, public IP addresses, customer identifiers, or unsanitized configuration backups.
 
 ---
