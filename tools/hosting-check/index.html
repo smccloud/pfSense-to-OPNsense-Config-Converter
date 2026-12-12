@@ -2273,6 +2273,7 @@
         if (state.running) return;
 
         const input = elements.appPath.value.trim() || "../";
+        const toolUrl = new URL("./", window.location.href);
         let appUrl;
         try {
           appUrl = new URL(input, window.location.href);
@@ -2287,6 +2288,7 @@
           return;
         }
 
+        const pointsAtUtility = appUrl.href === toolUrl.href;
         state.running = true;
         resetState();
         state.appUrl = appUrl;
@@ -2312,7 +2314,6 @@
           checkBrowser();
 
           setProgress(24, "Reading utility response headers...");
-          const toolUrl = new URL("./", window.location.href);
           try {
             const toolResponse = await headOrGet(toolUrl);
             state.toolHeaders = headersToObject(toolResponse.headers);
@@ -2322,17 +2323,26 @@
           }
 
           setProgress(42, "Reading application headers...");
-          try {
-            const appResponse = await headOrGet(appUrl);
-            state.appHeaders = headersToObject(appResponse.headers);
-            if (appResponse.status >= 400) {
-              reportFailure(`The application path returned HTTP ${appResponse.status}. Adjust the path if the app is deployed elsewhere.`);
-            } else {
-              checkApplication(appUrl);
-              await checkApplicationAssets(appUrl);
+          if (pointsAtUtility) {
+            addCheck(
+              "application",
+              "fail",
+              "Application path is the utility",
+              "The application directory resolves to this diagnostic page. Deploy the converter at a different path and enter its directory. Checking this utility against itself does not validate the production app."
+            );
+          } else {
+            try {
+              const appResponse = await headOrGet(appUrl);
+              state.appHeaders = headersToObject(appResponse.headers);
+              if (appResponse.status >= 400) {
+                reportFailure(`The application path returned HTTP ${appResponse.status}. Adjust the path if the app is deployed elsewhere.`);
+              } else {
+                checkApplication(appUrl);
+                await checkApplicationAssets(appUrl);
+              }
+            } catch (error) {
+              reportFailure(`Could not reach the application path: ${error.message}`);
             }
-          } catch (error) {
-            reportFailure(`Could not reach the application path: ${error.message}`);
           }
 
           setProgress(66, "Testing MIME types, compression, and caching...");

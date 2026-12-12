@@ -341,7 +341,7 @@ Behavior:
 **Guidance sidebar**
 
 - Target version selector: OPNsense 26.7.0.
-- Source version: pfSense CE 2.7.2, supported.
+- Source version: pfSense CE 2.9.x, supported.
 - Callout: "Keep console access. Restoring a config can change network connectivity."
 - Link: "Where do I find target interface names?"
 

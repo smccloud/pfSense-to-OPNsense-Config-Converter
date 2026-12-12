@@ -55,6 +55,8 @@ If the utility is inside the application directory, the default application path
 /pfsense-to-opnsense/
 ```
 
+Do not deploy this utility at the application root. If the application path resolves back to the utility itself, the page reports that as a failure because the result would only describe the diagnostic's own headers, not the production app.
+
 Run the checks, optionally download the JSON report, then **delete the entire `hosting-check` directory**.
 
 ---

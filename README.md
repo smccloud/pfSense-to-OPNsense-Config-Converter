@@ -71,7 +71,7 @@ The conversion goal is maximum safe coverage: convert as much of the source conf
 
 Maximum coverage is not the same as a lossless migration. The report identifies every manual, partial, or omitted item. Manual mapping is mandatory where target-specific values cannot be determined safely, especially physical interface names.
 
-Source and target support is versioned. The primary target is OPNsense 26.7.x, with pfSense CE 2.7.x and 2.8.x as the primary source baselines.
+Source and target support is versioned. The primary target is OPNsense 26.7.x, with pfSense CE 2.7.x, 2.8.x, and 2.9.x as the primary source baselines.
 
 ---
 

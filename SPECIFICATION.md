@@ -157,7 +157,7 @@ The app MUST use **Open configuration** or **Select configuration**, not **Uploa
 
 ### 5.1 Supported source formats
 
-- PfSense CE 2.7.x and 2.8.x XML backups.
+- pfSense CE 2.7.x, 2.8.x, and 2.9.x XML backups.
 - pfSense Plus 24.11 and later, best effort, with a warning if the detected version is outside the validated set.
 - File must be a single XML document with a `<pfsense>` root element.
 - File must be UTF-8 encoded, optionally with a UTF-8 BOM. Other encodings are rejected with guidance.
