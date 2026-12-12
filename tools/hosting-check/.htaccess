@@ -1,0 +1,55 @@
+# Hosting Check
+# Temporary deployment diagnostic for shared Linux hosting.
+# Upload this directory, open it in a browser, then delete the directory.
+
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
+
+DirectoryIndex index.html
+
+# Probe file types
+AddType text/css .css
+AddType text/javascript .js
+AddType application/json .json
+AddType application/manifest+json .webmanifest
+AddType image/svg+xml .svg
+
+<IfModule mod_headers.c>
+  # This header is read by the page to prove that .htaccess and mod_headers work.
+  Header always set X-Hosting-Check "enabled"
+
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "no-referrer"
+  Header always set X-Frame-Options "DENY"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Cross-Origin-Resource-Policy "same-origin"
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; worker-src 'self'; manifest-src 'self'"
+
+  # Enable only after HTTPS is confirmed:
+  # Header always set Strict-Transport-Security "max-age=3600"
+
+  <FilesMatch "\.(css|js|json|svg|webmanifest)$">
+    Header set Cache-Control "public, max-age=300"
+  </FilesMatch>
+
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-store, no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 5 minutes"
+  ExpiresByType text/javascript "access plus 5 minutes"
+  ExpiresByType application/json "access plus 5 minutes"
+  ExpiresByType image/svg+xml "access plus 5 minutes"
+  ExpiresByType application/manifest+json "access plus 5 minutes"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>

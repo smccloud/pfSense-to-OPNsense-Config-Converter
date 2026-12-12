@@ -1,0 +1,17 @@
+{
+  "name": "Hosting Check Probe",
+  "short_name": "Hosting Check",
+  "description": "Static manifest file used to verify web app manifest delivery.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0b6e69",
+  "icons": [
+    {
+      "src": "probe.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

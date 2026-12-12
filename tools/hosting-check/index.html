@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Temporary shared-hosting readiness check for the pfSense to OPNsense configuration converter.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Shared Hosting Check</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6e69'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f4f7fb;
+      --surface: #ffffff;
+      --surface-muted: #f7f9fc;
+      --ink: #0f1b2d;
+      --ink-muted: #5b6b82;
+      --ink-subtle: #7a8aa0;
+      --line: #dce5f1;
+      --line-strong: #c4d1e2;
+      --primary: #0b6e69;
+      --primary-soft: #e1f4f1;
+      --primary-contrast: #ffffff;
+      --link: #2563eb;
+      --pass: #147a4b;
+      --pass-soft: #e8f7ef;
+      --warn: #925600;
+      --warn-soft: #fff5df;
+      --fail: #b3261e;
+      --fail-soft: #fdecea;
+      --info: #245f9f;
+      --info-soft: #edf4ff;
+      --focus: #0b6e69;
+      --header-bg: rgba(244, 247, 251, 0.9);
+      --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.06);
+      --shadow-md: 0 1px 2px rgba(15, 27, 45, 0.06), 0 12px 32px -20px rgba(15, 27, 45, 0.28);
+      --shadow-lg: 0 2px 4px rgba(15, 27, 45, 0.06), 0 28px 60px -28px rgba(15, 27, 45, 0.35);
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --canvas: #07111f;
+        --surface: #0f1b2d;
+        --surface-muted: #122238;
+        --ink: #e8eef7;
+        --ink-muted: #9fb0c7;
+        --ink-subtle: #7f91a9;
+        --line: #223148;
+        --line-strong: #334762;
+        --primary: #5ed6c9;
+        --primary-soft: #0c302f;
+        --primary-contrast: #062b29;
+        --link: #8bb4ff;
+        --pass: #66d99b;
+        --pass-soft: #0c2e21;
+        --warn: #f4c36a;
+        --warn-soft: #33240b;
+        --fail: #ff8f86;
+        --fail-soft: #351313;
+        --info: #8bb4ff;
+        --info-soft: #102642;
+        --focus: #7ee6db;
+        --header-bg: rgba(7, 17, 31, 0.9);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+        --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.24), 0 12px 32px -20px rgba(0, 0, 0, 0.55);
+        --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.24), 0 28px 60px -28px rgba(0, 0, 0, 0.72);
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(900px 540px at 90% -10%, rgba(11, 110, 105, 0.1), transparent 60%),
+        radial-gradient(760px 500px at -5% 42%, rgba(37, 99, 235, 0.06), transparent 60%),
+        var(--canvas);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--link);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    ::selection {
+      background: var(--primary-soft);
+      color: var(--ink);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 100;
+      transform: translateY(-160%);
+      padding: 10px 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.15s ease;
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .topbar {
+      background: #0b1220;
+      color: #cbd5e1;
+      font-size: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .topbar-inner {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-copy {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #5ed6c9;
+      box-shadow: 0 0 0 3px rgba(94, 214, 201, 0.15);
+      flex: 0 0 auto;
+    }
+
+    .topbar strong {
+      color: #ffffff;
+      font-weight: 650;
+    }
+
+    .topbar-link {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .topbar-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .header-inner {
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .brand-mark svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-text strong {
+      font-size: 14px;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-text small {
+      margin-top: 3px;
+      color: var(--ink-subtle);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .header-badge svg {
+      color: var(--primary);
+    }
+
+    .icon {
+      width: 1.2em;
+      height: 1.2em;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: -0.18em;
+    }
+
+    .icon-sprite {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(340px, 0.9fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: center;
+      padding: 44px 0 30px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      max-width: 14ch;
+      margin: 12px 0 14px;
+      font-size: clamp(2.3rem, 4.4vw, 3.35rem);
+      line-height: 1.04;
+      letter-spacing: -0.05em;
+      font-weight: 720;
+    }
+
+    .lead {
+      max-width: 62ch;
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .path-form {
+      margin-top: 24px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .path-form label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .path-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .path-input {
+      min-width: 0;
+      flex: 1;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .path-input:hover {
+      border-color: var(--primary);
+    }
+
+    .helper {
+      margin: 7px 0 0;
+      color: var(--ink-subtle);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .helper code {
+      padding: 1px 4px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface-muted);
+      font-family: var(--font-mono);
+    }
+
+    .privacy-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 14px;
+      color: var(--ink-subtle);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .privacy-note svg {
+      margin-top: 1px;
+      color: var(--primary);
+    }
+
+    .summary-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .summary-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .summary-head h2 {
+      margin: 5px 0 3px;
+      font-size: 1.35rem;
+      letter-spacing: -0.03em;
+    }
+
+    .summary-head p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .badge-pass {
+      border-color: color-mix(in srgb, var(--pass) 22%, transparent);
+      background: var(--pass-soft);
+      color: var(--pass);
+    }
+
+    .badge-warn {
+      border-color: color-mix(in srgb, var(--warn) 24%, transparent);
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge-fail {
+      border-color: color-mix(in srgb, var(--fail) 24%, transparent);
+      background: var(--fail-soft);
+      color: var(--fail);
+    }
+
+    .badge-info {
+      border-color: color-mix(in srgb, var(--info) 22%, transparent);
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .badge-neutral {
+      border-color: var(--line);
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+    }
+
+    .counts {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 15px;
+    }
+
+    .count {
+      padding: 10px 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-muted);
+      text-align: center;
+    }
+
+    .count strong {
+      display: block;
+      font-size: 1.35rem;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .count span {
+      display: block;
+      margin-top: 4px;
+      color: var(--ink-subtle);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .count.pass strong { color: var(--pass); }
+    .count.warn strong { color: var(--warn); }
+    .count.fail strong { color: var(--fail); }
+    .count.info strong { color: var(--info); }
+
+    .progress-track {
+      display: block;
+      width: 100%;
+      height: 6px;
+      overflow: hidden;
+      border: 0;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .progress-track::-webkit-progress-bar {
+      border-radius: 999px;
+      background: var(--surface-muted);
+    }
+
+    .progress-track::-webkit-progress-value {
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--link)));
+      transition: width 0.25s ease;
+    }
+
+    .progress-track::-moz-progress-bar {
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--link)));
+    }
+
+    .run-status {
+      margin: 8px 0 0;
+      color: var(--ink-subtle);
+      font-size: 10px;
+      line-height: 1.4;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-contrast);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 86%, #000000);
+    }
+
+    .btn-secondary {
+      border-color: var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .btn .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .run-button {
+      min-width: 118px;
+    }
+
+    .notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 4px 0 20px;
+      padding: 11px 13px;
+      border: 1px solid color-mix(in srgb, var(--warn) 24%, transparent);
+      border-radius: 10px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .notice svg {
+      margin-top: 1px;
+    }
+
+    .notice strong {
+      font-weight: 750;
+    }
+
+    .results-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .results-head h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: -0.025em;
+    }
+
+    .results-head p {
+      margin: 3px 0 0;
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .results-actions {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .groups {
+      display: grid;
+      gap: 12px;
+    }
+
+    .loading-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      flex: 0 0 auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .group-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .group-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 15px 17px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-muted);
+    }
+
+    .group-head h3 {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: -0.01em;
+    }
+
+    .group-head p {
+      margin: 3px 0 0;
+      color: var(--ink-subtle);
+      font-size: 10px;
+      line-height: 1.45;
+    }
+
+    .group-counts {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      color: var(--ink-subtle);
+      font-size: 9px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .group-counts .pass { color: var(--pass); }
+    .group-counts .warn { color: var(--warn); }
+    .group-counts .fail { color: var(--fail); }
+    .group-counts .info { color: var(--info); }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 17px;
+      border-top: 1px solid var(--line);
+    }
+
+    .check-row:first-child {
+      border-top: 0;
+    }
+
+    .status-marker {
+      width: 21px;
+      height: 21px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      margin-top: 1px;
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .status-marker.pass {
+      border: 1px solid color-mix(in srgb, var(--pass) 24%, transparent);
+      background: var(--pass-soft);
+      color: var(--pass);
+    }
+
+    .status-marker.warn {
+      border: 1px solid color-mix(in srgb, var(--warn) 24%, transparent);
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .status-marker.fail {
+      border: 1px solid color-mix(in srgb, var(--fail) 24%, transparent);
+      background: var(--fail-soft);
+      color: var(--fail);
+    }
+
+    .status-marker.info {
+      border: 1px solid color-mix(in srgb, var(--info) 24%, transparent);
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .check-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .check-copy strong {
+      display: block;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .check-copy p {
+      margin: 2px 0 0;
+      color: var(--ink-muted);
+      font-size: 10.5px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .check-copy code {
+      padding: 1px 4px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface-muted);
+      font-family: var(--font-mono);
+      font-size: 0.94em;
+    }
+
+    .check-badge {
+      flex: 0 0 auto;
+      margin-top: 1px;
+    }
+
+    .raw-card {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .raw-card summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 16px;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      list-style: none;
+    }
+
+    .raw-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .raw-card summary::after {
+      content: "+";
+      margin-left: auto;
+      color: var(--ink-subtle);
+      font-family: var(--font-mono);
+      font-size: 14px;
+    }
+
+    .raw-card[open] summary::after {
+      content: "−";
+    }
+
+    .raw-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .raw-grid {
+      display: grid;
+      grid-template-columns: minmax(160px, 0.8fr) minmax(0, 1.2fr);
+      gap: 0;
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .raw-grid > div {
+      padding: 7px 9px;
+      border-top: 1px solid var(--line);
+      font-size: 10px;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .raw-grid > div:nth-child(-n+2) {
+      border-top: 0;
+    }
+
+    .raw-grid > div:nth-child(odd) {
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      font-weight: 650;
+    }
+
+    .raw-grid > div:nth-child(even) {
+      font-family: var(--font-mono);
+    }
+
+    .raw-section-title {
+      margin: 15px 0 0;
+      color: var(--ink-subtle);
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .raw-section-title:first-child {
+      margin-top: 12px;
+    }
+
+    .raw-pre {
+      margin: 10px 0 0;
+      max-height: 420px;
+      overflow: auto;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .cleanup {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 20px;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cleanup-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 9px;
+      background: var(--fail-soft);
+      color: var(--fail);
+    }
+
+    .cleanup h2 {
+      margin: 0 0 4px;
+      font-size: 13px;
+    }
+
+    .cleanup p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .cleanup code {
+      padding: 1px 4px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface-muted);
+      font-family: var(--font-mono);
+      font-size: 0.94em;
+    }
+
+    .site-footer {
+      margin-top: 28px;
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+      color: var(--ink-subtle);
+      font-size: 10.5px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-inner p {
+      max-width: 72ch;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .footer-inner a {
+      color: var(--ink-muted);
+      text-decoration: none;
+    }
+
+    .footer-inner a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding-top: 30px;
+      }
+
+      .hero h1 {
+        max-width: 18ch;
+      }
+
+      .summary-card {
+        max-width: 620px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: calc(100% - 24px);
+      }
+
+      .topbar-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+        padding: 7px 0;
+      }
+
+      .header-inner {
+        min-height: 60px;
+      }
+
+      .brand-text small {
+        display: none;
+      }
+
+      .header-badge {
+        font-size: 10px;
+        padding: 4px 8px;
+      }
+
+      .path-row {
+        flex-direction: column;
+      }
+
+      .run-button {
+        width: 100%;
+      }
+
+      .results-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .results-actions {
+        width: 100%;
+      }
+
+      .results-actions .btn {
+        flex: 1;
+      }
+
+      .check-row {
+        flex-wrap: wrap;
+      }
+
+      .check-badge {
+        margin-left: 32px;
+      }
+
+      .raw-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .raw-grid > div:nth-child(-n+2) {
+        border-top: 1px solid var(--line);
+      }
+
+      .raw-grid > div:first-child {
+        border-top: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <div class="topbar">
+    <div class="shell topbar-inner">
+      <div class="topbar-copy">
+        <span class="topbar-dot" aria-hidden="true"></span>
+        <strong>Deployment diagnostic</strong>
+        <span>Read-only. No configuration file is requested. Delete after use.</span>
+      </div>
+      <a class="topbar-link" href="README.md">Utility README</a>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="5" y="6" width="22" height="8" rx="3" stroke="currentColor" stroke-width="2"></rect>
+            <rect x="5" y="18" width="22" height="8" rx="3" stroke="currentColor" stroke-width="2"></rect>
+            <path d="M10 10h.01M10 22h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Shared Hosting Check</strong>
+          <small>Deployment capability utility</small>
+        </span>
+      </a>
+      <span class="header-badge">
+        <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+        No data stored
+      </span>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <section class="hero">
+      <div>
+        <span class="eyebrow">
+          <svg class="icon" aria-hidden="true"><use href="#icon-server"></use></svg>
+          Shared Linux hosting
+        </span>
+        <h1>What does this host actually support?</h1>
+        <p class="lead">Run same-origin checks for HTTPS, security headers, MIME types, compression, caching, <code>.htaccess</code>, directory listing, service workers, and optional PHP capabilities. No configuration file is requested, and nothing is stored.</p>
+
+        <form class="path-form" id="check-form">
+          <label for="app-path">Application directory</label>
+          <div class="path-row">
+            <input class="path-input" id="app-path" name="app-path" type="text" value="../" autocomplete="off" spellcheck="false">
+            <button class="btn btn-primary run-button" id="run-button" type="submit">
+              <svg class="icon" aria-hidden="true"><use href="#icon-play"></use></svg>
+              Run checks
+            </button>
+          </div>
+          <p class="helper">Defaults to <code>../</code> when this utility is deployed inside the application directory. Use <code>/</code> for the domain root or a path such as <code>/pfsense-to-opnsense/</code>.</p>
+        </form>
+
+        <p class="privacy-note">
+          <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+          <span>Only same-origin requests are made. The page does not use cookies or browser storage, and it cannot read your firewall configuration.</span>
+        </p>
+      </div>
+
+      <aside class="summary-card" aria-labelledby="summary-title">
+        <div class="summary-head">
+          <div>
+            <span class="eyebrow">Result</span>
+            <h2 id="summary-title">Not checked</h2>
+            <p id="summary-detail">Run the checks to inspect this host.</p>
+          </div>
+          <span class="badge badge-neutral" id="summary-badge">Idle</span>
+        </div>
+
+        <div class="counts" role="group" aria-label="Check counts">
+          <div class="count pass"><strong id="count-pass">0</strong><span>Pass</span></div>
+          <div class="count warn"><strong id="count-warn">0</strong><span>Warn</span></div>
+          <div class="count fail"><strong id="count-fail">0</strong><span>Fail</span></div>
+          <div class="count info"><strong id="count-info">0</strong><span>Info</span></div>
+        </div>
+
+        <progress class="progress-track" id="progress-track" max="100" value="0" aria-label="Check progress">0%</progress>
+        <p class="run-status" id="run-status" role="status" aria-live="polite">Ready. Select the application directory and run the checks.</p>
+      </aside>
+    </section>
+
+    <div class="notice">
+      <svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
+      <span><strong>Temporary tool.</strong> Upload this directory, run the checks, download the report if useful, then delete the whole directory. The optional <code>hosting-probe.php</code> file must not remain on a public host.</span>
+    </div>
+
+    <section aria-labelledby="results-title">
+      <div class="results-head">
+        <div>
+          <h2 id="results-title">Checks</h2>
+          <p id="results-subtitle">Results are grouped by capability. Warnings are not always blockers.</p>
+        </div>
+        <div class="results-actions">
+          <button class="btn btn-secondary" id="download-report" type="button" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+            Download report
+          </button>
+          <button class="btn btn-ghost" id="rerun-button" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+            Run again
+          </button>
+        </div>
+      </div>
+
+      <div class="groups" id="groups">
+        <div class="loading-card">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Waiting to run checks.</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="raw-card" id="raw-details">
+      <summary>
+        <svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg>
+        Response headers and probe data
+      </summary>
+      <div class="raw-body" id="raw-body">
+        <p class="helper">Run the checks to inspect response headers.</p>
+      </div>
+    </details>
+
+    <section class="cleanup">
+      <span class="cleanup-icon"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg></span>
+      <div>
+        <h2>Delete this utility when finished</h2>
+        <p>Remove the entire <code>hosting-check</code> directory, including <code>hosting-probe.php</code>, from the public web root. The production converter is a static app and does not need this diagnostic. If the PHP probe was active, remove it first.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p>Shared hosting check for the pfSense to OPNsense Config Converter. This page is a deployment diagnostic, not the converter. It does not accept, parse, convert, or store configuration files.</p>
+      <p><a href="README.md">Utility instructions</a> · <a href="../../README.md">Project README</a></p>
+    </div>
+  </footer>
+
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="icon-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24">
+        <path d="M12 3 19 6v5c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3Z"></path>
+        <path d="m9 12 2 2 4-4"></path>
+      </symbol>
+      <symbol id="icon-server" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="6" rx="2"></rect>
+        <rect x="3" y="14" width="18" height="6" rx="2"></rect>
+        <path d="M7 7h.01M7 17h.01"></path>
+      </symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24">
+        <path d="m8 5 11 7-11 7V5Z"></path>
+      </symbol>
+      <symbol id="icon-alert" viewBox="0 0 24 24">
+        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
+        <path d="M12 9v4M12 17h.01"></path>
+      </symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M12 3v12"></path>
+        <path d="m7 10 5 5 5-5"></path>
+        <path d="M5 21h14"></path>
+      </symbol>
+      <symbol id="icon-refresh" viewBox="0 0 24 24">
+        <path d="M21 12a9 9 0 1 1-2.6-6.4"></path>
+        <path d="M21 4v5h-5"></path>
+      </symbol>
+      <symbol id="icon-code" viewBox="0 0 24 24">
+        <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"></path>
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const GROUP_DEFINITIONS = [
+        {
+          id: "browser",
+          title: "Browser capabilities",
+          description: "Features the converter needs in the administrator's browser."
+        },
+        {
+          id: "transport",
+          title: "Transport and page delivery",
+          description: "HTTPS, protocol, server metadata, and the shell response."
+        },
+        {
+          id: "application",
+          title: "Application deployment",
+          description: "Headers and assets served by the production application path."
+        },
+        {
+          id: "delivery",
+          title: "Static asset delivery",
+          description: "MIME types, compression, caching, .htaccess behavior, and directory listing."
+        },
+        {
+          id: "php",
+          title: "PHP and server environment",
+          description: "Optional read-only details from hosting-probe.php. PHP is not required by the converter."
+        },
+        {
+          id: "privacy",
+          title: "Privacy behavior",
+          description: "Checks that this diagnostic does not create or send user data."
+        }
+      ];
+
+      const STATUS_LABELS = {
+        pass: "Pass",
+        warn: "Warning",
+        fail: "Fail",
+        info: "Info"
+      };
+
+      const STATUS_MARKERS = {
+        pass: "✓",
+        warn: "!",
+        fail: "×",
+        info: "i"
+      };
+
+      const state = {
+        running: false,
+        checks: [],
+        toolHeaders: {},
+        probeHeaders: {},
+        appHeaders: {},
+        appUrl: null,
+        php: null,
+        generatedAt: null
+      };
+
+      const elements = {
+        form: document.getElementById("check-form"),
+        appPath: document.getElementById("app-path"),
+        runButton: document.getElementById("run-button"),
+        rerunButton: document.getElementById("rerun-button"),
+        groups: document.getElementById("groups"),
+        rawBody: document.getElementById("raw-body"),
+        rawDetails: document.getElementById("raw-details"),
+        download: document.getElementById("download-report"),
+        summaryTitle: document.getElementById("summary-title"),
+        summaryDetail: document.getElementById("summary-detail"),
+        summaryBadge: document.getElementById("summary-badge"),
+        countPass: document.getElementById("count-pass"),
+        countWarn: document.getElementById("count-warn"),
+        countFail: document.getElementById("count-fail"),
+        countInfo: document.getElementById("count-info"),
+        progressTrack: document.getElementById("progress-track"),
+        runStatus: document.getElementById("run-status"),
+        resultsSubtitle: document.getElementById("results-subtitle")
+      };
+
+      function addCheck(group, status, label, detail) {
+        state.checks.push({ group, status, label, detail });
+      }
+
+      function counts() {
+        return state.checks.reduce((result, check) => {
+          result[check.status] += 1;
+          return result;
+        }, { pass: 0, warn: 0, fail: 0, info: 0 });
+      }
+
+      function setProgress(value, message) {
+        elements.progressTrack.value = value;
+        elements.progressTrack.textContent = `${value}%`;
+        if (message) elements.runStatus.textContent = message;
+      }
+
+      function resetState() {
+        state.checks = [];
+        state.toolHeaders = {};
+        state.probeHeaders = {};
+        state.appHeaders = {};
+        state.php = null;
+        state.generatedAt = new Date().toISOString();
+        elements.download.disabled = true;
+      }
+
+      function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined && text !== null) element.textContent = text;
+        return element;
+      }
+
+      function statusBadge(status) {
+        const badge = createElement("span", `badge badge-${status} check-badge`, STATUS_LABELS[status]);
+        return badge;
+      }
+
+      function renderGroups() {
+        elements.groups.replaceChildren();
+        const groupCount = new Map();
+        state.checks.forEach((check) => {
+          if (!groupCount.has(check.group)) {
+            groupCount.set(check.group, { pass: 0, warn: 0, fail: 0, info: 0 });
+          }
+          groupCount.get(check.group)[check.status] += 1;
+        });
+
+        GROUP_DEFINITIONS.forEach((definition) => {
+          const groupChecks = state.checks.filter((check) => check.group === definition.id);
+          if (groupChecks.length === 0) return;
+
+          const card = createElement("section", "group-card");
+          const head = createElement("div", "group-head");
+          const titleWrap = createElement("div");
+          const title = createElement("h3", null, definition.title);
+          const description = createElement("p", null, definition.description);
+          titleWrap.append(title, description);
+
+          const groupCounts = createElement("div", "group-counts");
+          const groupTotal = groupCount.get(definition.id);
+          ["pass", "warn", "fail", "info"].forEach((status) => {
+            if (groupTotal[status] > 0) {
+              groupCounts.append(createElement("span", status, `${groupTotal[status]} ${STATUS_LABELS[status]}`));
+            }
+          });
+
+          head.append(titleWrap, groupCounts);
+
+          const list = createElement("div");
+          groupChecks.forEach((check) => {
+            const row = createElement("div", "check-row");
+            const marker = createElement("span", `status-marker ${check.status}`, STATUS_MARKERS[check.status]);
+            marker.setAttribute("aria-hidden", "true");
+            const copy = createElement("div", "check-copy");
+            const checkLabel = createElement("strong", null, check.label);
+            const checkDetail = createElement("p", null, check.detail);
+            copy.append(checkLabel, checkDetail);
+            row.append(marker, copy, statusBadge(check.status));
+            list.append(row);
+          });
+
+          card.append(head, list);
+          elements.groups.append(card);
+        });
+      }
+
+      function updateSummary() {
+        const c = counts();
+        elements.countPass.textContent = String(c.pass);
+        elements.countWarn.textContent = String(c.warn);
+        elements.countFail.textContent = String(c.fail);
+        elements.countInfo.textContent = String(c.info);
+
+        let readiness = "Ready";
+        let badgeClass = "badge-pass";
+        let detail = `${c.pass} passed, ${c.warn} warning${c.warn === 1 ? "" : "s"}, ${c.fail} failure${c.fail === 1 ? "" : "s"}.`;
+
+        if (c.fail > 0) {
+          readiness = "Action needed";
+          badgeClass = "badge-fail";
+          detail = `${c.fail} required check${c.fail === 1 ? "" : "s"} failed. Review the failed rows.`;
+        } else if (c.warn > 0) {
+          readiness = "Ready with warnings";
+          badgeClass = "badge-warn";
+        }
+
+        elements.summaryTitle.textContent = readiness;
+        elements.summaryDetail.textContent = detail;
+        elements.summaryBadge.className = `badge ${badgeClass}`;
+        elements.summaryBadge.textContent = c.fail > 0 ? "Blocked" : c.warn > 0 ? "Review" : "Ready";
+        elements.resultsSubtitle.textContent = `${state.checks.length} checks across ${new Set(state.checks.map((check) => check.group)).size} groups. Warnings are not always blockers.`;
+      }
+
+      function headersToObject(headers) {
+        const result = {};
+        headers.forEach((value, key) => {
+          if (key.toLowerCase() === "set-cookie") return;
+          result[key.toLowerCase()] = value;
+        });
+        return result;
+      }
+
+      function getHeader(headers, name) {
+        return headers[name.toLowerCase()] || null;
+      }
+
+      function hasHeaderValue(headers, name, token) {
+        const value = getHeader(headers, name);
+        return Boolean(value && value.toLowerCase().includes(token.toLowerCase()));
+      }
+
+      function cspDirective(csp, name) {
+        if (!csp) return null;
+        const target = name.toLowerCase();
+        const parts = csp.split(";").map((part) => part.trim()).filter(Boolean);
+        for (const part of parts) {
+          const [directiveName, ...values] = part.split(/\s+/);
+          if (directiveName.toLowerCase() === target) return values.join(" ");
+        }
+        return null;
+      }
+
+      function isLocalHost() {
+        return ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+      }
+
+      async function request(url, options = {}) {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 8000);
+        try {
+          return await fetch(url, {
+            cache: "no-store",
+            redirect: "follow",
+            mode: "same-origin",
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            signal: controller.signal,
+            ...options
+          });
+        } finally {
+          window.clearTimeout(timeout);
+        }
+      }
+
+      async function headOrGet(url) {
+        const head = await request(url, { method: "HEAD" });
+        if (head.status === 405 || head.status === 501) {
+          return request(url, { method: "GET" });
+        }
+        return head;
+      }
+
+      function mimeBase(value) {
+        return (value || "").split(";")[0].trim().toLowerCase();
+      }
+
+      function mimeIs(value, expected) {
+        return mimeBase(value) === expected;
+      }
+
+      function addMimeCheck(headers, label, expected, accept = []) {
+        const actual = getHeader(headers, "content-type");
+        const base = mimeBase(actual);
+        if (!actual) {
+          addCheck("delivery", "fail", label, "No Content-Type header was returned.");
+          return;
+        }
+        if (base === expected || accept.includes(base)) {
+          addCheck("delivery", "pass", label, `Served as ${actual}.`);
+        } else {
+          addCheck("delivery", "fail", label, `Expected ${expected}${accept.length ? ` or ${accept.join(" / ")}` : ""}, received ${actual}.`);
+        }
+      }
+
+      function checkBrowser() {
+        const secureContext = window.isSecureContext;
+        addCheck(
+          "browser",
+          secureContext ? "pass" : "fail",
+          "Secure context",
+          secureContext ? "The page is running in a secure context." : "A service worker and some browser features require HTTPS."
+        );
+
+        const featureGroups = [
+          {
+            label: "File and FileReader APIs",
+            ok: "File" in window && "FileReader" in window,
+            required: true
+          },
+          {
+            label: "Blob and object URLs",
+            ok: "Blob" in window && "URL" in window && typeof URL.createObjectURL === "function",
+            required: true
+          },
+          {
+            label: "Web Workers",
+            ok: typeof Worker !== "undefined",
+            required: true
+          },
+          {
+            label: "TextDecoder",
+            ok: typeof TextDecoder !== "undefined",
+            required: true
+          },
+          {
+            label: "DOMParser",
+            ok: typeof DOMParser !== "undefined",
+            required: true
+          },
+          {
+            label: "Download attribute",
+            ok: "download" in document.createElement("a"),
+            required: true
+          },
+          {
+            label: "URLSearchParams",
+            ok: typeof URLSearchParams !== "undefined",
+            required: false
+          },
+          {
+            label: "Web Crypto",
+            ok: Boolean(window.crypto && window.crypto.subtle),
+            required: false
+          }
+        ];
+
+        featureGroups.forEach((feature) => {
+          addCheck(
+            "browser",
+            feature.ok ? "pass" : feature.required ? "fail" : "warn",
+            feature.label,
+            feature.ok ? "Available in this browser." : "Not available in this browser."
+          );
+        });
+
+        const serviceWorkerSupported = "serviceWorker" in navigator;
+        addCheck(
+          "browser",
+          serviceWorkerSupported ? (secureContext ? "pass" : "warn") : "warn",
+          "Service Worker API",
+          serviceWorkerSupported
+            ? (secureContext ? "Available. Offline support can be enabled." : "Available, but requires HTTPS for offline support.")
+            : "Not available. The core converter can still run without offline support."
+        );
+
+        addCheck(
+          "browser",
+          typeof CompressionStream === "undefined" ? "info" : "pass",
+          "CompressionStream",
+          typeof CompressionStream === "undefined" ? "Not available. Not required." : "Available. Not required by the converter."
+        );
+      }
+
+      function checkTransport(toolUrl) {
+        const isHttps = window.location.protocol === "https:";
+        addCheck(
+          "transport",
+          isHttps ? "pass" : isLocalHost() ? "warn" : "fail",
+          "HTTPS",
+          isHttps
+            ? "The page is served over HTTPS."
+            : isLocalHost()
+              ? "Local development. Production shared hosting must use HTTPS."
+              : "The page is served over HTTP. Use HTTPS for production and service-worker support."
+        );
+
+        const navigation = performance.getEntriesByType("navigation")[0];
+        const protocol = navigation && navigation.nextHopProtocol ? navigation.nextHopProtocol : "unknown";
+        addCheck(
+          "transport",
+          ["h2", "h3"].includes(protocol) ? "pass" : protocol === "http/1.1" ? "info" : "warn",
+          "HTTP protocol",
+          `Observed ${protocol}. HTTP/2 or HTTP/3 is preferred but not required.`
+        );
+
+        const server = getHeader(state.toolHeaders, "server");
+        addCheck(
+          "transport",
+          "info",
+          "Server header",
+          server ? `Reported as ${server}.` : "Not exposed by the host."
+        );
+
+        const poweredBy = getHeader(state.toolHeaders, "x-powered-by");
+        addCheck(
+          "transport",
+          "info",
+          "X-Powered-By header",
+          poweredBy ? `Reported as ${poweredBy}. Consider removing runtime version disclosure.` : "Not exposed."
+        );
+
+        const shellType = getHeader(state.toolHeaders, "content-type");
+        addCheck(
+          "transport",
+          mimeIs(shellType, "text/html") ? "pass" : "warn",
+          "HTML content type",
+          shellType ? `Served as ${shellType}.` : "No Content-Type header was returned."
+        );
+
+        const cacheControl = getHeader(state.toolHeaders, "cache-control");
+        addCheck(
+          "transport",
+          cacheControl && /no-store|no-cache|must-revalidate/i.test(cacheControl) ? "pass" : "warn",
+          "Shell cache policy",
+          cacheControl || "No Cache-Control header. The HTML shell should be revalidated or not cached."
+        );
+
+        addCheck(
+          "transport",
+          hasHeaderValue(state.toolHeaders, "x-robots-tag", "noindex") ? "pass" : "warn",
+          "Utility noindex header",
+          hasHeaderValue(state.toolHeaders, "x-robots-tag", "noindex")
+            ? "Search engines are asked not to index this utility."
+            : "Add X-Robots-Tag: noindex, nofollow while this temporary utility is deployed."
+        );
+      }
+
+      function checkApplication(appUrl) {
+        const appCsp = getHeader(state.appHeaders, "content-security-policy");
+        const appReachable = state.appHeaders && Object.keys(state.appHeaders).length > 0;
+
+        if (!appReachable) {
+          addCheck("application", "warn", "Application path", "The application path could not be checked. Adjust the directory and run again.");
+          return;
+        }
+
+        addCheck("application", "pass", "Application path reachable", `Headers were read from ${appUrl.pathname}.`);
+
+        const appType = getHeader(state.appHeaders, "content-type");
+        addCheck(
+          "application",
+          mimeIs(appType, "text/html") ? "pass" : "warn",
+          "Application HTML content type",
+          appType ? `Served as ${appType}.` : "No Content-Type header was returned."
+        );
+
+        if (!appCsp) {
+          addCheck("application", "fail", "Content Security Policy", "No Content-Security-Policy header was found on the application path.");
+        } else {
+          addCheck("application", "pass", "Content Security Policy", "A CSP header is present.");
+
+          const connectSrc = cspDirective(appCsp, "connect-src");
+          addCheck(
+            "application",
+            connectSrc && connectSrc.includes("'none'") ? "pass" : "fail",
+            "CSP connect-src 'none'",
+            connectSrc
+              ? `connect-src is ${connectSrc}. The production app should use 'none'.`
+              : "No connect-src directive was found. Add connect-src 'none' to prevent accidental network calls."
+          );
+
+          const scriptSrc = cspDirective(appCsp, "script-src") || cspDirective(appCsp, "default-src");
+          addCheck(
+            "application",
+            scriptSrc && scriptSrc.includes("'self'") ? "pass" : "warn",
+            "CSP script source",
+            scriptSrc ? `Effective script source: ${scriptSrc}.` : "No script-src or default-src directive was found."
+          );
+
+          const styleSrc = cspDirective(appCsp, "style-src") || cspDirective(appCsp, "default-src");
+          addCheck(
+            "application",
+            styleSrc && styleSrc.includes("'self'") ? "pass" : "warn",
+            "CSP style source",
+            styleSrc ? `Effective style source: ${styleSrc}.` : "No style-src or default-src directive was found."
+          );
+
+          const baseOk = (cspDirective(appCsp, "default-src") || "").includes("'self'")
+            && (cspDirective(appCsp, "object-src") || "").includes("'none'")
+            && (cspDirective(appCsp, "base-uri") || "").includes("'none'");
+          addCheck(
+            "application",
+            baseOk ? "pass" : "warn",
+            "CSP baseline directives",
+            baseOk
+              ? "default-src 'self', object-src 'none', and base-uri 'none' are present."
+              : "Review default-src, object-src, and base-uri. The recommended baseline is default-src 'self'; object-src 'none'; base-uri 'none'."
+          );
+
+          const frameFormOk = (cspDirective(appCsp, "frame-ancestors") || "").includes("'none'")
+            && (cspDirective(appCsp, "form-action") || "").includes("'none'");
+          addCheck(
+            "application",
+            frameFormOk ? "pass" : "warn",
+            "CSP framing and form protection",
+            frameFormOk
+              ? "frame-ancestors 'none' and form-action 'none' are present."
+              : "Add frame-ancestors 'none' and form-action 'none' to prevent framing and form submission."
+          );
+        }
+
+        const securityHeaders = [
+          {
+            label: "MIME sniffing protection",
+            header: "x-content-type-options",
+            token: "nosniff",
+            required: true
+          },
+          {
+            label: "Referrer policy",
+            header: "referrer-policy",
+            token: "no-referrer",
+            required: true
+          },
+          {
+            label: "Permissions policy",
+            header: "permissions-policy",
+            token: null,
+            required: false
+          },
+          {
+            label: "Cross-origin opener policy",
+            header: "cross-origin-opener-policy",
+            token: "same-origin",
+            required: false
+          },
+          {
+            label: "Cross-origin resource policy",
+            header: "cross-origin-resource-policy",
+            token: "same-origin",
+            required: false
+          }
+        ];
+
+        securityHeaders.forEach((item) => {
+          const value = getHeader(state.appHeaders, item.header);
+          const present = item.token ? Boolean(value && value.toLowerCase().includes(item.token)) : Boolean(value);
+          addCheck(
+            "application",
+            present ? "pass" : item.required ? "warn" : "info",
+            item.label,
+            present ? `Present: ${value}.` : `Recommended header ${item.header} is missing.`
+          );
+        });
+
+        const frameProtection = hasHeaderValue(state.appHeaders, "x-frame-options", "deny")
+          || (appCsp && (cspDirective(appCsp, "frame-ancestors") || "").includes("'none'"));
+        addCheck(
+          "application",
+          frameProtection ? "pass" : "warn",
+          "Frame protection",
+          frameProtection ? "Framing is denied by CSP or X-Frame-Options." : "Add CSP frame-ancestors 'none' or X-Frame-Options: DENY."
+        );
+
+        if (window.location.protocol === "https:") {
+          const hsts = getHeader(state.appHeaders, "strict-transport-security");
+          addCheck(
+            "application",
+            hsts ? "pass" : "warn",
+            "HTTP Strict Transport Security",
+            hsts || "HSTS is not set. Enable it after HTTPS is fully validated."
+          );
+        }
+
+        return appCsp;
+      }
+
+      async function checkApplicationAssets(appUrl) {
+        try {
+          const swUrl = new URL("sw.js", appUrl);
+          const swResponse = await headOrGet(swUrl);
+          if (swResponse.status === 200) {
+            const swType = swResponse.headers.get("content-type");
+            addCheck(
+              "application",
+              /javascript|ecmascript/i.test(swType || "") ? "pass" : "warn",
+              "Service worker asset",
+              `sw.js responded with ${swType || "no Content-Type"}.`
+            );
+          } else if (swResponse.status === 404) {
+            addCheck("application", "info", "Service worker asset", "sw.js was not found. Offline support is optional and not enabled.");
+          } else {
+            addCheck("application", "warn", "Service worker asset", `sw.js returned HTTP ${swResponse.status}.`);
+          }
+        } catch (error) {
+          addCheck("application", "warn", "Service worker asset", `Could not check sw.js: ${error.message}`);
+        }
+
+        try {
+          const manifestUrl = new URL("manifest.webmanifest", appUrl);
+          const manifestResponse = await headOrGet(manifestUrl);
+          if (manifestResponse.status === 200) {
+            const manifestType = manifestResponse.headers.get("content-type");
+            addCheck(
+              "application",
+              mimeIs(manifestType, "application/manifest+json") || mimeIs(manifestType, "application/json") ? "pass" : "warn",
+              "Web app manifest",
+              `manifest.webmanifest responded with ${manifestType || "no Content-Type"}.`
+            );
+          } else if (manifestResponse.status === 404) {
+            addCheck("application", "info", "Web app manifest", "manifest.webmanifest was not found. Installability is optional.");
+          } else {
+            addCheck("application", "warn", "Web app manifest", `manifest.webmanifest returned HTTP ${manifestResponse.status}.`);
+          }
+        } catch (error) {
+          addCheck("application", "warn", "Web app manifest", `Could not check manifest.webmanifest: ${error.message}`);
+        }
+
+        try {
+          const appResponse = await request(appUrl, { method: "GET" });
+          if (appResponse.status !== 200) {
+            addCheck("application", "warn", "Application HTML scan", `Could not read the app HTML (HTTP ${appResponse.status}).`);
+            return;
+          }
+          const html = await appResponse.text();
+          const doc = new DOMParser().parseFromString(html, "text/html");
+          const selectors = [
+            "script[src]",
+            "link[rel~='stylesheet'][href]",
+            "img[src]",
+            "iframe[src]",
+            "source[src]",
+            "video[src]",
+            "audio[src]",
+            "object[data]"
+          ];
+          const external = [];
+          selectors.forEach((selector) => {
+            doc.querySelectorAll(selector).forEach((node) => {
+              const value = node.getAttribute("src") || node.getAttribute("href") || node.getAttribute("data");
+              if (!value || /^(data:|blob:|#)/i.test(value)) return;
+              try {
+                const resolved = new URL(value, appUrl);
+                if (resolved.origin !== window.location.origin) external.push(resolved.href);
+              } catch {
+                // Ignore malformed local references.
+              }
+            });
+          });
+
+          if (external.length === 0) {
+            addCheck("application", "pass", "No external runtime assets", "No external script, stylesheet, image, frame, or media URLs were found in the app HTML.");
+          } else {
+            addCheck(
+              "application",
+              "fail",
+              "No external runtime assets",
+              `External assets were found: ${external.slice(0, 3).join(", ")}${external.length > 3 ? ` and ${external.length - 3} more` : ""}.`
+            );
+          }
+        } catch (error) {
+          addCheck("application", "warn", "Application HTML scan", `Could not scan the app HTML: ${error.message}`);
+        }
+      }
+
+      async function checkDelivery(toolUrl) {
+        const probeJson = await headOrGet(new URL("probe.json", toolUrl));
+        state.probeHeaders = headersToObject(probeJson.headers);
+
+        addCheck(
+          "delivery",
+          hasHeaderValue(state.probeHeaders, "x-hosting-check", "enabled") ? "pass" : "warn",
+          ".htaccess / mod_headers",
+          hasHeaderValue(state.probeHeaders, "x-hosting-check", "enabled")
+            ? "A custom X-Hosting-Check header was applied. .htaccess and mod_headers are working."
+            : "The X-Hosting-Check header was not applied. .htaccess may be disabled or mod_headers may be unavailable."
+        );
+
+        const toolCsp = getHeader(state.toolHeaders, "content-security-policy");
+        addCheck(
+          "delivery",
+          toolCsp && (cspDirective(toolCsp, "connect-src") || "").includes("'self'") ? "pass" : "warn",
+          "Diagnostic CSP",
+          toolCsp && (cspDirective(toolCsp, "connect-src") || "").includes("'self'")
+            ? "This temporary tool allows same-origin fetches for diagnostics."
+            : "connect-src 'self' was not found. The utility may not be able to run its checks."
+        );
+
+        const probeFiles = [
+          ["probe.js", "JavaScript MIME", "text/javascript", ["application/javascript", "application/x-javascript"]],
+          ["probe.css", "CSS MIME", "text/css", []],
+          ["probe.json", "JSON MIME", "application/json", []],
+          ["probe.svg", "SVG MIME", "image/svg+xml", []],
+          ["probe.webmanifest", "Manifest MIME", "application/manifest+json", ["application/json"]]
+        ];
+
+        for (const [file, label, expected, accept] of probeFiles) {
+          try {
+            const response = await headOrGet(new URL(file, toolUrl));
+            if (response.status === 200) {
+              addMimeCheck(headersToObject(response.headers), `${label} (${file})`, expected, accept);
+            } else {
+              addCheck("delivery", "warn", `${label} (${file})`, `Expected 200, received HTTP ${response.status}.`);
+            }
+          } catch (error) {
+            addCheck("delivery", "warn", `${label} (${file})`, `Request failed: ${error.message}`);
+          }
+        }
+
+        try {
+          const jsResponse = await request(new URL("probe.js", toolUrl), { method: "GET" });
+          const encoding = jsResponse.headers.get("content-encoding");
+          addCheck(
+            "delivery",
+            encoding && /gzip|br|deflate/i.test(encoding) ? "pass" : "warn",
+            "Text compression",
+            encoding ? `probe.js was served with Content-Encoding: ${encoding}.` : "No Content-Encoding header on probe.js. Enable gzip or Brotli if available."
+          );
+
+          const cacheControl = jsResponse.headers.get("cache-control");
+          const maxAgeMatch = cacheControl && cacheControl.match(/max-age=(\d+)/i);
+          const maxAge = maxAgeMatch ? Number(maxAgeMatch[1]) : 0;
+          addCheck(
+            "delivery",
+            maxAge > 0 ? "pass" : "warn",
+            "Static cache policy",
+            cacheControl
+              ? `probe.js was served with Cache-Control: ${cacheControl}.`
+              : "No Cache-Control header on probe.js. Add cache headers for static assets."
+          );
+        } catch (error) {
+          addCheck("delivery", "warn", "Compression and caching", `Could not inspect probe.js: ${error.message}`);
+        }
+
+        try {
+          const htaccessResponse = await request(new URL(".htaccess", toolUrl), { method: "GET" });
+          addCheck(
+            "delivery",
+            htaccessResponse.status === 200 ? "fail" : "pass",
+            ".htaccess is not public",
+            htaccessResponse.status === 200
+              ? "The server returned the .htaccess file. Restrict access to dotfiles immediately."
+              : `.htaccess returned HTTP ${htaccessResponse.status}, which is safe.`
+          );
+        } catch (error) {
+          addCheck("delivery", "warn", ".htaccess is not public", `Could not check .htaccess: ${error.message}`);
+        }
+
+        try {
+          const listingResponse = await request(new URL("listing-probe/", toolUrl), { method: "GET" });
+          if ([401, 403, 404].includes(listingResponse.status)) {
+            addCheck("delivery", "pass", "Directory listing", `listing-probe/ returned HTTP ${listingResponse.status}. Directory listing is not exposed.`);
+          } else if (listingResponse.status === 200) {
+            const body = await listingResponse.text();
+            if (/index of|directory listing/i.test(body)) {
+              addCheck("delivery", "fail", "Directory listing", "listing-probe/ returned an index page. Disable autoindex.");
+            } else {
+              addCheck("delivery", "warn", "Directory listing", "listing-probe/ returned HTTP 200 without an obvious index page. Inspect it manually.");
+            }
+          } else {
+            addCheck("delivery", "warn", "Directory listing", `listing-probe/ returned HTTP ${listingResponse.status}.`);
+          }
+        } catch (error) {
+          addCheck("delivery", "warn", "Directory listing", `Could not check directory listing: ${error.message}`);
+        }
+      }
+
+      async function checkPhp(toolUrl) {
+        addCheck("php", "info", "PHP requirement", "The converter is static and does not require PHP. The probe is optional.");
+
+        let response;
+        try {
+          response = await request(new URL("hosting-probe.php", toolUrl), { method: "GET" });
+        } catch (error) {
+          addCheck("php", "info", "Optional probe", `hosting-probe.php could not be checked: ${error.message}`);
+          return;
+        }
+
+        if (response.status === 404) {
+          addCheck("php", "info", "Optional probe", "hosting-probe.php is not installed. This is fine; PHP is not required.");
+          return;
+        }
+
+        if (response.status === 403 || response.status === 401) {
+          addCheck("php", "info", "Optional probe", `hosting-probe.php returned HTTP ${response.status}. Access is restricted.`);
+          return;
+        }
+
+        if (response.status !== 200) {
+          addCheck("php", "warn", "Optional probe", `hosting-probe.php returned HTTP ${response.status}.`);
+          return;
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.toLowerCase().includes("application/json")) {
+          const body = await response.text();
+          if (body.includes("<?php") || body.includes("declare(strict_types")) {
+            addCheck("php", "fail", "PHP source exposure", "hosting-probe.php is being served as source code. Delete it immediately and disable PHP source exposure.");
+          } else {
+            addCheck("php", "warn", "Optional probe", `hosting-probe.php returned ${contentType || "no Content-Type"} instead of JSON.`);
+          }
+          return;
+        }
+
+        let data;
+        try {
+          data = await response.json();
+        } catch (error) {
+          addCheck("php", "fail", "Optional probe JSON", `hosting-probe.php did not return valid JSON: ${error.message}`);
+          return;
+        }
+
+        if (!data || data.ok !== true) {
+          addCheck("php", "warn", "Optional probe JSON", "hosting-probe.php returned JSON but did not report ok: true.");
+          return;
+        }
+
+        state.php = data;
+        addCheck("php", "warn", "PHP probe is active", "Delete hosting-probe.php and this utility directory after you finish reviewing the results.");
+        addCheck(
+          "php",
+          "info",
+          "PHP version",
+          `${data.php && data.php.version ? data.php.version : "Unknown"} on ${data.php && data.php.sapi ? data.php.sapi : "unknown SAPI"}. PHP is not required by the converter.`
+        );
+
+        if (data.apache_modules && data.apache_modules.headers !== null) {
+          addCheck(
+            "php",
+            data.apache_modules.headers ? "pass" : "info",
+            "Apache mod_headers",
+            data.apache_modules.headers ? "Reported as loaded by apache_get_modules()." : "Not reported by apache_get_modules(). The header test above is more authoritative."
+          );
+        }
+
+        addCheck(
+          "php",
+          data.opcache_enabled ? "pass" : "info",
+          "OPcache",
+          data.opcache_enabled ? "OPcache is enabled." : "OPcache is not enabled or could not be detected. Not required for this static app."
+        );
+
+        if (typeof data.directory_writable === "boolean") {
+          addCheck(
+            "php",
+            data.directory_writable ? "warn" : "pass",
+            "Directory write access",
+            data.directory_writable
+              ? "PHP reports that this directory is writable. Static deployment does not need write access; restrict it if possible."
+              : "This directory is not writable by PHP, which is appropriate for static deployment."
+          );
+        }
+
+        const loadedExtensions = data.extensions
+          ? Object.entries(data.extensions).filter(([, loaded]) => loaded).map(([name]) => name)
+          : [];
+        addCheck(
+          "php",
+          "info",
+          "Common PHP extensions",
+          loadedExtensions.length ? `Loaded: ${loadedExtensions.join(", ")}.` : "No common extensions were reported."
+        );
+
+        if (data.limits) {
+          addCheck(
+            "php",
+            "info",
+            "PHP limits",
+            `memory_limit ${data.limits.memory_limit || "unknown"}, max_execution_time ${data.limits.max_execution_time || "unknown"}, post_max_size ${data.limits.post_max_size || "unknown"}.`
+          );
+        }
+      }
+
+      function checkPrivacy() {
+        const hasCookies = document.cookie.trim() !== "";
+        addCheck(
+          "privacy",
+          hasCookies ? "warn" : "pass",
+          "No cookies",
+          hasCookies ? "Cookies are present on this origin. The host or another app may have set them; this utility does not." : "No cookies are visible to this page."
+        );
+
+        let localEntries = 0;
+        let sessionEntries = 0;
+        try {
+          localEntries = window.localStorage.length;
+          sessionEntries = window.sessionStorage.length;
+        } catch {
+          // Storage may be blocked entirely.
+        }
+        addCheck(
+          "privacy",
+          localEntries === 0 && sessionEntries === 0 ? "pass" : "info",
+          "No browser storage written",
+          localEntries === 0 && sessionEntries === 0
+            ? "This utility has not created local or session storage entries."
+            : `Existing storage was found (${localEntries} local, ${sessionEntries} session). It may belong to another page on this origin; this utility does not write to it.`
+        );
+
+        const externalResources = performance.getEntriesByType("resource")
+          .map((entry) => entry.name)
+          .filter((name) => name.startsWith("http") && !name.startsWith(window.location.origin));
+        addCheck(
+          "privacy",
+          externalResources.length === 0 ? "pass" : "fail",
+          "No external requests",
+          externalResources.length === 0
+            ? "All observed requests in this session are same-origin."
+            : `External requests were observed: ${externalResources.slice(0, 3).join(", ")}.`
+        );
+
+        addCheck(
+          "privacy",
+          document.querySelector('input[type="file"]') === null ? "pass" : "info",
+          "No configuration file input",
+          document.querySelector('input[type="file"]') === null
+            ? "This utility has no file input and cannot read a firewall configuration."
+            : "A file input exists on this page. Verify it does not read configuration data."
+        );
+      }
+
+      function renderRaw() {
+        elements.rawBody.replaceChildren();
+        const sections = [
+          ["Utility response headers", state.toolHeaders],
+          ["Probe response headers", state.probeHeaders],
+          ["Application response headers", state.appHeaders]
+        ];
+
+        let renderedAny = false;
+        sections.forEach(([title, headers]) => {
+          if (!headers || Object.keys(headers).length === 0) return;
+          renderedAny = true;
+          const heading = createElement("h3", "raw-section-title", title);
+          const grid = createElement("div", "raw-grid");
+          Object.entries(headers).sort(([a], [b]) => a.localeCompare(b)).forEach(([name, value]) => {
+            grid.append(createElement("div", null, name), createElement("div", null, value));
+          });
+          elements.rawBody.append(heading, grid);
+        });
+
+        if (state.php) {
+          renderedAny = true;
+          const heading = createElement("h3", "raw-section-title", "PHP probe JSON");
+          const pre = createElement("pre", "raw-pre", JSON.stringify(state.php, null, 2));
+          elements.rawBody.append(heading, pre);
+        }
+
+        if (!renderedAny) {
+          elements.rawBody.append(createElement("p", "helper", "No response headers were collected."));
+        }
+      }
+
+      function reportData() {
+        const c = counts();
+        return {
+          tool: "hosting-check",
+          version: 1,
+          generatedAt: state.generatedAt,
+          origin: window.location.origin,
+          applicationUrl: state.appUrl ? state.appUrl.href : null,
+          readiness: elements.summaryTitle.textContent,
+          counts: c,
+          checks: state.checks,
+          headers: {
+            utility: state.toolHeaders,
+            probe: state.probeHeaders,
+            application: state.appHeaders
+          },
+          php: state.php
+        };
+      }
+
+      function downloadReport() {
+        const data = reportData();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        const host = window.location.hostname.replace(/[^a-z0-9.-]/gi, "-");
+        const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..+$/, "").replace("T", "-");
+        anchor.href = url;
+        anchor.download = `hosting-check-${host}-${stamp}.json`;
+        document.body.append(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        elements.runStatus.textContent = "Report downloaded locally. No data was sent to the server.";
+      }
+
+      function reportFailure(message) {
+        addCheck("application", "warn", "Application path", message);
+      }
+
+      async function runChecks(event) {
+        if (event) event.preventDefault();
+        if (state.running) return;
+
+        const input = elements.appPath.value.trim() || "../";
+        let appUrl;
+        try {
+          appUrl = new URL(input, window.location.href);
+          if (appUrl.origin !== window.location.origin) {
+            throw new Error("The application path must be on the same origin as this utility.");
+          }
+          if (!appUrl.pathname.endsWith("/")) {
+            appUrl.pathname += "/";
+          }
+        } catch (error) {
+          elements.runStatus.textContent = error.message;
+          return;
+        }
+
+        state.running = true;
+        resetState();
+        state.appUrl = appUrl;
+        elements.runButton.disabled = true;
+        elements.rerunButton.disabled = true;
+        elements.download.disabled = true;
+        elements.groups.replaceChildren(
+          (() => {
+            const card = createElement("div", "loading-card");
+            const spinner = createElement("span", "spinner");
+            spinner.setAttribute("aria-hidden", "true");
+            card.append(spinner, createElement("span", null, "Running same-origin checks..."));
+            return card;
+          })()
+        );
+        setProgress(8, "Checking browser capabilities...");
+        elements.summaryTitle.textContent = "Checking";
+        elements.summaryDetail.textContent = "Inspecting this browser and deployment.";
+        elements.summaryBadge.className = "badge badge-neutral";
+        elements.summaryBadge.textContent = "Running";
+
+        try {
+          checkBrowser();
+
+          setProgress(24, "Reading utility response headers...");
+          const toolUrl = new URL("./", window.location.href);
+          try {
+            const toolResponse = await headOrGet(toolUrl);
+            state.toolHeaders = headersToObject(toolResponse.headers);
+            checkTransport(toolUrl);
+          } catch (error) {
+            addCheck("transport", "fail", "Utility response", `Could not read the utility response: ${error.message}`);
+          }
+
+          setProgress(42, "Reading application headers...");
+          try {
+            const appResponse = await headOrGet(appUrl);
+            state.appHeaders = headersToObject(appResponse.headers);
+            if (appResponse.status >= 400) {
+              reportFailure(`The application path returned HTTP ${appResponse.status}. Adjust the path if the app is deployed elsewhere.`);
+            } else {
+              checkApplication(appUrl);
+              await checkApplicationAssets(appUrl);
+            }
+          } catch (error) {
+            reportFailure(`Could not reach the application path: ${error.message}`);
+          }
+
+          setProgress(66, "Testing MIME types, compression, and caching...");
+          try {
+            await checkDelivery(toolUrl);
+          } catch (error) {
+            addCheck("delivery", "warn", "Static delivery", `Delivery checks could not complete: ${error.message}`);
+          }
+
+          setProgress(84, "Checking optional PHP details...");
+          try {
+            await checkPhp(toolUrl);
+          } catch (error) {
+            addCheck("php", "warn", "Optional probe", `PHP checks could not complete: ${error.message}`);
+          }
+
+          setProgress(96, "Summarizing privacy behavior...");
+          checkPrivacy();
+          updateSummary();
+          renderGroups();
+          renderRaw();
+          setProgress(100, `Finished ${state.checks.length} checks. Review warnings and failures.`);
+          elements.download.disabled = false;
+        } catch (error) {
+          addCheck("application", "fail", "Unexpected error", error.message);
+          updateSummary();
+          renderGroups();
+          renderRaw();
+          setProgress(100, "Checks finished with an unexpected error.");
+          elements.download.disabled = false;
+        } finally {
+          state.running = false;
+          elements.runButton.disabled = false;
+          elements.rerunButton.disabled = false;
+        }
+      }
+
+      elements.form.addEventListener("submit", runChecks);
+      elements.rerunButton.addEventListener("click", runChecks);
+      elements.download.addEventListener("click", downloadReport);
+
+      // Do not auto-run: the page must not fetch anything until the user asks.
+      // This keeps the utility predictable on a shared host and avoids surprises
+      // in hosting access logs.
+    })();
+  </script>
+</body>
+</html>

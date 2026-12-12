@@ -7,7 +7,7 @@
 | Document status | Draft for implementation |
 | Version | 1.0 |
 | Date | 2026-12-12 |
-| Product type | Static, browser-only web application |
+| Product type | Static, browser-only web application deployed to shared Linux hosting |
 | Primary outcome | Convert a pfSense `config.xml` backup into an OPNsense-compatible `config.xml` backup without sending the configuration to a server |
 | Working title | pfSense to OPNsense Config Converter |
 
@@ -679,12 +679,14 @@ There is no conversion server.
   public/
     manifest.webmanifest
     icons/
-    _headers
+    .htaccess
   tests/
     unit/
     fixtures/
     e2e/
   docs/
+  tools/
+    hosting-check/
   SPECIFICATION.md
 ```
 
@@ -708,16 +710,26 @@ type WorkerResponse =
 - Terminate and recreate the worker on clear or hard cancellation.
 - Never send the raw file or generated XML back to the main thread for anything other than the final download blob.
 
-### 9.5 Static hosting requirements
+### 9.5 Shared Linux static hosting requirements
 
-- HTTPS only.
-- No server-side functions.
-- Custom HTTP headers supported (or equivalent meta tags where valid).
-- No analytics injection by the host.
-- No external CDN dependencies.
+The production application MUST run on ordinary shared Linux hosting without an application server.
+
+- Deploy as static files, typically to `public_html` or a subdirectory, using SFTP, FTP, or a control-panel file manager.
+- The host MUST NOT need Node.js, PHP, Python, Ruby, a database, cron, Redis, or any background worker for the converter.
+- Build the static output locally and upload only the runtime files. Do not build on the shared host.
+- Use relative asset URLs so the application works at a domain root or in a subdirectory.
+- Do not require SPA rewrites. The app is a single-page state flow, not a routed multi-page application.
+- Support Apache 2.4 or LiteSpeed `.htaccess` for MIME types, caching, and security headers. If the host uses Nginx without `.htaccess`, document equivalent server configuration.
+- HTTPS is required for the production deployment and for service-worker/offline support.
+- No server-side functions or upload endpoints.
+- No analytics injection or script injection by the host.
+- No external CDN dependencies, remote fonts, or third-party runtime assets.
 - No form action endpoints.
-- Cache hashed assets immutably; serve `index.html` with revalidation.
+- Cache hashed assets immutably when hashing is used; serve `index.html` with revalidation.
 - Serve the service worker with appropriate no-cache headers.
+- If custom response headers are unavailable, use a meta CSP fallback and document the reduced assurance. The privacy guarantee still comes from the absence of network code and upload endpoints.
+- The deployment MUST NOT include a PHP upload handler, conversion endpoint, database, or writable user-file directory.
+- A temporary hosting-readiness diagnostic may be deployed separately to inspect host capabilities. It MUST have no file input, MUST NOT read configuration data, MUST use only same-origin requests, and MUST be deleted after use. Its relaxed CSP MUST NOT be merged into the production application.
 
 Recommended headers:
 
@@ -730,7 +742,9 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Resource-Policy: same-origin
 ```
 
-CSP note: `frame-ancestors` and `form-action` cannot be fully enforced from a meta tag. Use a host that supports response headers.
+CSP note: `frame-ancestors` and `form-action` cannot be fully enforced from a meta tag. Prefer response headers through `.htaccess` or the hosting control panel. If neither is available, use a meta CSP fallback and document the limitation.
+
+A sample `.htaccess`, deployment steps, and a shared-hosting verification checklist are in [`docs/DEPLOYMENT-SHARED-HOSTING.md`](docs/DEPLOYMENT-SHARED-HOSTING.md).
 
 ---
 
@@ -782,7 +796,7 @@ CSP note: `frame-ancestors` and `form-action` cannot be fully enforced from a me
 | NFR-05 | The app must work offline after the application shell has loaded. |
 | NFR-06 | The app must meet WCAG 2.2 AA. |
 | NFR-07 | The app must have no runtime network dependencies and no backend. |
-| NFR-08 | The app must be deployable as static files to any standards-compliant static host. |
+| NFR-08 | The app must deploy as static files to ordinary shared Linux hosting (Apache or LiteSpeed) with no Node.js, PHP, database, or server-side application runtime. |
 | NFR-09 | The app must provide a clear error rather than a silent failure for all handled error classes. |
 | NFR-10 | The app must not degrade into uploading data if a feature is unavailable; unsupported APIs must disable the feature locally. |
 | NFR-11 | The app must support keyboard-only use. |
@@ -914,21 +928,27 @@ Automated end-to-end tests must:
 
 ### 13.1 Deployment model
 
-- Static build deployed to a static host or internal web server.
-- No server functions, containers, databases, or storage buckets used for conversion.
+- Static build deployed to ordinary shared Linux hosting, such as Apache or LiteSpeed with cPanel, Plesk, or equivalent management.
+- Deploy by uploading the build output over SFTP, FTP, or the control-panel file manager.
+- No server functions, containers, Node.js, PHP, Python, databases, cron jobs, or storage buckets are used for conversion.
 - No environment variables containing secrets are needed by the client.
 - The build is self-contained and cacheable.
-- The site should be available from a reputable host with custom header support.
+- Use relative asset paths so the app works at a domain root or under a subdirectory.
+- The host must serve the site over HTTPS, avoid script injection, and allow `.htaccess` header and MIME configuration or an equivalent.
+- If response headers cannot be configured, use a meta CSP fallback and document the reduced assurance.
+- Keep the application directory static: no upload endpoint, writable user-file directory, or conversion script.
+- The optional hosting-check utility is a temporary deployment diagnostic, not part of the production app. Deploy it separately, never leave the PHP probe in public, and delete it when finished.
 
 ### 13.2 Release process
 
 1. Update the supported version matrix and conversion changelog.
-2. Run all quality gates.
+2. Run all quality gates, including network-isolation and no-persistence tests.
 3. Generate the static build and standalone single-file build.
-4. Verify headers and absence of external requests.
-5. Publish the build.
-6. Publish checksums for release artifacts.
-7. Keep previous release artifacts available for rollback.
+4. Verify relative paths, MIME types, headers, and absence of external requests.
+5. Upload the build output to the shared host.
+6. Verify the deployed subdirectory path and service-worker scope.
+7. Publish checksums for release artifacts.
+8. Keep previous release artifacts available for rollback.
 
 ### 13.3 Versioning
 
@@ -974,8 +994,9 @@ The release is accepted when all of the following are true.
 14. **Browser support:** The flow passes in the latest two versions of Chrome, Edge, Firefox, and Safari.
 15. **Performance:** A 5 MiB fixture completes within 5 seconds on the reference test machine and the UI remains responsive.
 16. **Deployment:** The production preview serves with the required security headers and no external runtime dependencies.
-17. **Standalone build:** A single-file offline build runs from local storage and performs a conversion without a web server.
-18. **Documentation:** The repository includes user instructions, supported-version notes, test procedures, privacy documentation, and a clear disclaimer.
+17. **Shared Linux hosting:** The build deploys to an Apache/LiteSpeed shared host from a subdirectory, loads all assets with relative URLs, serves correct MIME types, and performs a conversion with no server-side runtime.
+18. **Standalone build:** A single-file offline build runs from local storage and performs a conversion without a web server.
+19. **Documentation:** The repository includes user instructions, supported-version notes, shared-hosting deployment steps, test procedures, privacy documentation, and a clear disclaimer.
 
 ---
 

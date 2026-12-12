@@ -1,0 +1,6 @@
+{
+  "probe": true,
+  "purpose": "hosting-check",
+  "version": 1,
+  "message": "This static JSON file is used to verify MIME type and response headers. It contains no user data."
+}

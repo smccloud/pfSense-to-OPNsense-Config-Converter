@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title desc">
+  <title id="title">Hosting check probe</title>
+  <desc id="desc">A simple server and check mark used to verify SVG delivery.</desc>
+  <rect width="96" height="96" rx="22" fill="#e1f4f1"/>
+  <rect x="22" y="26" width="52" height="18" rx="5" fill="none" stroke="#0b6e69" stroke-width="4"/>
+  <rect x="22" y="52" width="52" height="18" rx="5" fill="none" stroke="#0b6e69" stroke-width="4"/>
+  <circle cx="32" cy="35" r="2.5" fill="#0b6e69"/>
+  <circle cx="32" cy="61" r="2.5" fill="#0b6e69"/>
+  <path d="m57 48 6 6 12-13" fill="none" stroke="#0b6e69" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,3342 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Interactive UI prototype for a browser-only pfSense to OPNsense configuration converter.">
+  <title>pfSense to OPNsense Config Converter - UI Prototype</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6e69'/%3E%3Cpath d='M9 12h10m0 0-3-3m3 3-3 3M23 20H13m0 0 3-3m-3 3 3 3' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f4f7fb;
+      --canvas-accent: #e9f1fa;
+      --surface: #ffffff;
+      --surface-muted: #f7f9fc;
+      --ink: #0f1b2d;
+      --ink-muted: #5b6b82;
+      --ink-subtle: #7a8aa0;
+      --line: #dce5f1;
+      --line-strong: #c4d1e2;
+      --primary: #0b6e69;
+      --primary-hover: #085c58;
+      --primary-soft: #e1f4f1;
+      --primary-contrast: #ffffff;
+      --link: #2563eb;
+      --success: #147a4b;
+      --success-soft: #e8f7ef;
+      --warning: #925600;
+      --warning-soft: #fff5df;
+      --danger: #b3261e;
+      --danger-soft: #fdecea;
+      --info: #245f9f;
+      --info-soft: #edf4ff;
+      --focus: #0b6e69;
+      --header-bg: rgba(244, 247, 251, 0.88);
+      --glow-a: rgba(11, 110, 105, 0.10);
+      --glow-b: rgba(37, 99, 235, 0.06);
+      --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.06);
+      --shadow-md: 0 1px 2px rgba(15, 27, 45, 0.06), 0 12px 32px -20px rgba(15, 27, 45, 0.28);
+      --shadow-lg: 0 2px 4px rgba(15, 27, 45, 0.06), 0 28px 60px -28px rgba(15, 27, 45, 0.35);
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --canvas: #07111f;
+      --canvas-accent: #0b1a2c;
+      --surface: #0f1b2d;
+      --surface-muted: #122238;
+      --ink: #e8eef7;
+      --ink-muted: #9fb0c7;
+      --ink-subtle: #7f91a9;
+      --line: #223148;
+      --line-strong: #334762;
+      --primary: #5ed6c9;
+      --primary-hover: #7ee6db;
+      --primary-soft: #0c302f;
+      --primary-contrast: #062b29;
+      --link: #8bb4ff;
+      --success: #66d99b;
+      --success-soft: #0c2e21;
+      --warning: #f4c36a;
+      --warning-soft: #33240b;
+      --danger: #ff8f86;
+      --danger-soft: #351313;
+      --info: #8bb4ff;
+      --info-soft: #102642;
+      --focus: #7ee6db;
+      --header-bg: rgba(7, 17, 31, 0.88);
+      --glow-a: rgba(94, 214, 201, 0.08);
+      --glow-b: rgba(139, 180, 255, 0.06);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+      --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.24), 0 12px 32px -20px rgba(0, 0, 0, 0.55);
+      --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.24), 0 28px 60px -28px rgba(0, 0, 0, 0.72);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background:
+        radial-gradient(1000px 620px at 88% -8%, var(--glow-a), transparent 62%),
+        radial-gradient(820px 520px at -4% 34%, var(--glow-b), transparent 62%),
+        var(--canvas);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    a {
+      color: var(--link);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    summary,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    ::selection {
+      background: var(--primary-soft);
+      color: var(--ink);
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .icon-sprite {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 1000;
+      transform: translateY(-160%);
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 650;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.15s ease;
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .prototype-bar {
+      background: #0b1220;
+      color: #cbd5e1;
+      font-size: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .prototype-inner {
+      min-height: 44px;
+      padding: 6px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .prototype-copy {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .prototype-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #5ed6c9;
+      box-shadow: 0 0 0 3px rgba(94, 214, 201, 0.15);
+      flex: 0 0 auto;
+    }
+
+    .prototype-copy strong {
+      color: #f8fafc;
+      font-weight: 650;
+    }
+
+    .prototype-nav {
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      flex: 0 0 auto;
+    }
+
+    .prototype-nav button {
+      appearance: none;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .prototype-nav button:hover {
+      color: #ffffff;
+    }
+
+    .prototype-nav button[aria-pressed="true"] {
+      background: #ffffff;
+      color: #0f1b2d;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+    }
+
+    .header-inner {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      text-decoration: none;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+    }
+
+    .brand-mark svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+      min-width: 0;
+    }
+
+    .brand-text strong {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+
+    .brand-text small {
+      color: var(--ink-subtle);
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .brand-arrow {
+      color: var(--primary);
+      padding: 0 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .privacy-details {
+      position: relative;
+    }
+
+    .privacy-details summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .privacy-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .privacy-details summary:hover {
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .privacy-details .icon {
+      color: var(--primary);
+    }
+
+    .privacy-popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 10px);
+      z-index: 80;
+      width: min(340px, calc(100vw - 32px));
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+      color: var(--ink-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .privacy-popover h3 {
+      margin: 0 0 7px;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.3;
+    }
+
+    .privacy-popover p {
+      margin: 0 0 12px;
+    }
+
+    .privacy-popover ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .privacy-popover li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .privacy-popover li .icon {
+      flex: 0 0 auto;
+      color: var(--primary);
+    }
+
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .icon-button:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+
+    .icon-button .icon-moon,
+    :root[data-theme="dark"] .icon-button .icon-sun {
+      display: none;
+    }
+
+    :root[data-theme="dark"] .icon-button .icon-moon {
+      display: block;
+    }
+
+    .icon {
+      width: 1.2em;
+      height: 1.2em;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: -0.18em;
+    }
+
+    .stepper-wrap {
+      padding: 24px 0 4px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-subtle);
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .step + .step {
+      flex: 1;
+    }
+
+    .step + .step::before {
+      content: "";
+      height: 1px;
+      flex: 1;
+      min-width: 18px;
+      margin: 0 12px;
+      background: var(--line);
+    }
+
+    .step.is-done + .step::before,
+    .step.is-active + .step::before {
+      background: color-mix(in srgb, var(--primary) 42%, var(--line));
+    }
+
+    .step-num {
+      width: 25px;
+      height: 25px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--ink-subtle);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 auto;
+    }
+
+    .step-num .icon {
+      width: 13px;
+      height: 13px;
+      display: none;
+    }
+
+    .step.is-done .step-num {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 28%, var(--line));
+    }
+
+    .step.is-done .step-num .step-index {
+      display: none;
+    }
+
+    .step.is-done .step-num .icon {
+      display: block;
+    }
+
+    .step.is-active {
+      color: var(--ink);
+    }
+
+    .step.is-active .step-num {
+      background: var(--primary);
+      color: var(--primary-contrast);
+      border-color: var(--primary);
+    }
+
+    .screen {
+      padding: 28px 0 64px;
+      animation: screen-in 0.24s ease both;
+    }
+
+    @keyframes screen-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(390px, 0.95fr);
+      align-items: center;
+      gap: clamp(32px, 5vw, 70px);
+      padding: 48px 0 38px;
+    }
+
+    .hero h1 {
+      margin: 14px 0 20px;
+      font-size: clamp(2.5rem, 4.6vw, 3.9rem);
+      line-height: 1.02;
+      letter-spacing: -0.055em;
+      font-weight: 720;
+      max-width: 12ch;
+    }
+
+    .hero h1 .accent {
+      color: var(--primary);
+    }
+
+    .lead {
+      max-width: 59ch;
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 1.06rem;
+      line-height: 1.65;
+    }
+
+    .trust-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 26px;
+      margin: 30px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .trust-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      max-width: 178px;
+    }
+
+    .trust-icon {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .trust-icon .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .trust-item strong {
+      display: block;
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .trust-item span {
+      display: block;
+      margin-top: 1px;
+      color: var(--ink-subtle);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .hero-card {
+      position: relative;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto 48px -1px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      opacity: 0.45;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-head h2 {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .local-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--line));
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .local-badge .icon {
+      width: 12px;
+      height: 12px;
+    }
+
+    .dropzone {
+      position: relative;
+      padding: 42px 22px 30px;
+      border: 2px dashed var(--line-strong);
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, var(--surface-muted), var(--surface));
+      text-align: center;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .dropzone:hover,
+    .dropzone.is-dragging {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone.is-dragging {
+      transform: translateY(-1px);
+    }
+
+    .dropzone-icon {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+      border: 1px solid color-mix(in srgb, var(--primary) 20%, var(--line));
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .dropzone-icon .icon {
+      width: 25px;
+      height: 25px;
+    }
+
+    .dropzone h2 {
+      margin: 0 auto 6px;
+      max-width: 30ch;
+      font-size: 1.05rem;
+      line-height: 1.35;
+      letter-spacing: -0.025em;
+    }
+
+    .dropzone p {
+      margin: 0 0 18px;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .dropzone code {
+      padding: 2px 5px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+    }
+
+    .file-limit {
+      margin: 13px 0 0 !important;
+      color: var(--ink-subtle) !important;
+      font-size: 10px !important;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .selected-file {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      text-align: left;
+    }
+
+    .selected-file .file-glyph {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 11px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .selected-file .file-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .selected-file strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .selected-file span {
+      display: block;
+      margin-top: 2px;
+      color: var(--ink-subtle);
+      font-size: 11px;
+    }
+
+    .local-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 0 2px;
+      color: var(--ink-subtle);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .local-note .icon {
+      color: var(--primary);
+      margin-top: 1px;
+    }
+
+    .sample-row {
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .link-button {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--link);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .link-button:hover {
+      color: var(--primary);
+    }
+
+    .sample-row .link-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+
+    .sample-row .link-button:hover {
+      text-decoration: underline;
+    }
+
+    .below-hero {
+      padding-top: 18px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 14px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 1.24rem;
+      letter-spacing: -0.025em;
+    }
+
+    .section-heading p {
+      margin: 3px 0 0;
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .info-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .info-card-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .info-card-index {
+      color: var(--ink-subtle);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .info-card h3 {
+      margin: 0 0 4px;
+      font-size: 13px;
+    }
+
+    .info-card p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .version-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      margin-top: 16px;
+      padding: 12px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .version-strip .mono {
+      color: var(--ink);
+    }
+
+    .version-strip .sep {
+      width: 1px;
+      height: 14px;
+      background: var(--line-strong);
+    }
+
+    .screen-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .screen-head h1 {
+      margin: 8px 0 7px;
+      font-size: clamp(1.8rem, 3vw, 2.45rem);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+    }
+
+    .screen-head p {
+      max-width: 68ch;
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    .file-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .file-glyph {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .file-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-meta strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-meta span {
+      display: block;
+      margin-top: 1px;
+      color: var(--ink-subtle);
+      font-size: 11px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--ink);
+      font-size: 1.45rem;
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 4px;
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .stat.is-warning strong {
+      color: var(--warning);
+    }
+
+    .review-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 19px 21px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-head h2,
+    .panel-head h3 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: -0.015em;
+    }
+
+    .panel-head p {
+      margin: 4px 0 0;
+      color: var(--ink-muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .panel-body {
+      padding: 20px 21px;
+    }
+
+    .panel-body > :first-child {
+      margin-top: 0;
+    }
+
+    .panel-body > :last-child {
+      margin-bottom: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .badge .icon {
+      width: 11px;
+      height: 11px;
+    }
+
+    .badge-neutral {
+      background: var(--surface-muted);
+      border-color: var(--line);
+      color: var(--ink-muted);
+    }
+
+    .badge-success {
+      background: var(--success-soft);
+      border-color: color-mix(in srgb, var(--success) 22%, transparent);
+      color: var(--success);
+    }
+
+    .badge-warning {
+      background: var(--warning-soft);
+      border-color: color-mix(in srgb, var(--warning) 24%, transparent);
+      color: var(--warning);
+    }
+
+    .badge-danger {
+      background: var(--danger-soft);
+      border-color: color-mix(in srgb, var(--danger) 24%, transparent);
+      color: var(--danger);
+    }
+
+    .badge-info {
+      background: var(--info-soft);
+      border-color: color-mix(in srgb, var(--info) 22%, transparent);
+      color: var(--info);
+    }
+
+    .badge-primary {
+      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 22%, transparent);
+      color: var(--primary);
+    }
+
+    .table-wrap {
+      width: 100%;
+    }
+
+    .mapping-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .mapping-table th {
+      padding: 10px 21px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-muted);
+      color: var(--ink-subtle);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.07em;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    .mapping-table td {
+      padding: 11px 21px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    .mapping-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .mapping-table tbody tr:hover {
+      background: color-mix(in srgb, var(--surface-muted) 65%, transparent);
+    }
+
+    .mapping-name {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .mapping-source {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .nic-input {
+      width: 100%;
+      min-width: 108px;
+      min-height: 36px;
+      padding: 7px 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .nic-input:hover {
+      border-color: var(--primary);
+    }
+
+    .nic-input[aria-invalid="true"] {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 12%, transparent);
+    }
+
+    .mapping-foot {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 13px 21px 16px;
+      color: var(--ink-subtle);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .mapping-foot .icon {
+      color: var(--ink-subtle);
+      margin-top: 1px;
+    }
+
+    .mapping-alert {
+      margin: 0 21px 16px;
+      padding: 10px 12px;
+      border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
+      border-radius: 9px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .callout {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 13px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .callout .icon {
+      margin-top: 1px;
+    }
+
+    .callout strong {
+      font-weight: 700;
+    }
+
+    .callout-warning {
+      border-color: color-mix(in srgb, var(--warning) 24%, transparent);
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .callout-info {
+      border-color: color-mix(in srgb, var(--info) 20%, transparent);
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .callout-danger {
+      border-color: color-mix(in srgb, var(--danger) 22%, transparent);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .callout-success {
+      border-color: color-mix(in srgb, var(--success) 22%, transparent);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field > span {
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .select {
+      width: 100%;
+      min-height: 39px;
+      padding: 7px 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .meta-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .meta-row:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .meta-row .mono {
+      color: var(--ink);
+      font-size: 10px;
+    }
+
+    .check-list {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .check-list .icon {
+      width: 14px;
+      height: 14px;
+      margin-top: 1px;
+      color: var(--success);
+    }
+
+    .check-list .icon.warning {
+      color: var(--warning);
+    }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .review-callout {
+      margin-top: 14px;
+    }
+
+    .interface-help-row {
+      margin-top: 13px;
+    }
+
+    .aside-panel {
+      margin-top: 14px;
+    }
+
+    .report-title {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: -0.015em;
+    }
+
+    .ml-auto {
+      margin-left: auto;
+    }
+
+    .action-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      max-width: 56ch;
+      color: var(--ink-subtle);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .action-note .icon {
+      margin-top: 1px;
+      color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 9px 15px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-contrast);
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .convert-wrap {
+      min-height: 64vh;
+      display: grid;
+      place-items: center;
+      padding: 34px 0 80px;
+    }
+
+    .convert-card {
+      width: min(610px, 100%);
+      padding: clamp(24px, 5vw, 44px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    .spinner {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 20px;
+      border: 3px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .convert-card h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 3vw, 2.15rem);
+      letter-spacing: -0.035em;
+    }
+
+    .convert-card > p {
+      margin: 0 auto 24px;
+      max-width: 48ch;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    .progress-track {
+      display: block;
+      width: 100%;
+      height: 7px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--canvas-accent);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .progress-track::-webkit-progress-bar {
+      border-radius: 999px;
+      background: var(--canvas-accent);
+    }
+
+    .progress-track::-webkit-progress-value {
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 60%, var(--link)));
+    }
+
+    .progress-track::-moz-progress-bar {
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 60%, var(--link)));
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--ink-subtle);
+      font-size: 10px;
+      margin-bottom: 24px;
+    }
+
+    .stage-list {
+      display: grid;
+      gap: 2px;
+      margin: 0 0 26px;
+      padding: 0;
+      list-style: none;
+      text-align: left;
+    }
+
+    .stage-list li {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      color: var(--ink-subtle);
+      font-size: 12px;
+    }
+
+    .stage-list li.is-active {
+      background: var(--primary-soft);
+      color: var(--ink);
+    }
+
+    .stage-list li.is-done {
+      color: var(--ink-muted);
+    }
+
+    .stage-marker {
+      width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      background: var(--surface);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .stage-list li.is-done .stage-marker {
+      background: var(--success-soft);
+      border-color: color-mix(in srgb, var(--success) 25%, transparent);
+      color: var(--success);
+    }
+
+    .stage-list li.is-active .stage-marker {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-contrast);
+    }
+
+    .stage-marker .icon {
+      width: 12px;
+      height: 12px;
+      display: none;
+    }
+
+    .stage-list li.is-done .stage-marker .icon {
+      display: block;
+    }
+
+    .stage-list li.is-done .stage-marker .stage-index {
+      display: none;
+    }
+
+    .readiness {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 17px 19px;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      margin-bottom: 16px;
+    }
+
+    .readiness.is-warning {
+      border-color: color-mix(in srgb, var(--warning) 24%, transparent);
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .readiness.is-success {
+      border-color: color-mix(in srgb, var(--success) 22%, transparent);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .readiness-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 10px;
+      background: color-mix(in srgb, currentColor 11%, transparent);
+    }
+
+    .readiness-icon .icon {
+      width: 19px;
+      height: 19px;
+    }
+
+    .readiness-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .readiness-body strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+
+    .readiness-body p {
+      margin: 3px 0 0;
+      color: color-mix(in srgb, currentColor 84%, var(--ink));
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .report-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.25rem;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 3px;
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .metric.is-warning strong {
+      color: var(--warning);
+    }
+
+    .report-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 350px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .report-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .filter-group button {
+      appearance: none;
+      border: 0;
+      border-radius: 6px;
+      padding: 5px 9px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-group button[aria-pressed="true"] {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .issue-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .issue {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--warning);
+      border-radius: 11px;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .issue-icon {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 8px;
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .issue-icon .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .issue-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .issue-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .issue h3 {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.4;
+      letter-spacing: -0.01em;
+    }
+
+    .issue p {
+      margin: 4px 0 0;
+      color: var(--ink-muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .issue-impact {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+      color: var(--ink-subtle);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .issue-impact .icon {
+      width: 12px;
+      height: 12px;
+    }
+
+    .download-panel {
+      position: sticky;
+      top: 96px;
+    }
+
+    .download-panel .panel-body {
+      display: grid;
+      gap: 14px;
+    }
+
+    .download-file {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface-muted);
+    }
+
+    .download-file .file-glyph {
+      width: 34px;
+      height: 34px;
+    }
+
+    .download-file strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      overflow-wrap: anywhere;
+    }
+
+    .download-file span {
+      display: block;
+      margin-top: 2px;
+      color: var(--ink-subtle);
+      font-size: 10px;
+    }
+
+    .check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      font-size: 11px;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .check input {
+      width: 15px;
+      height: 15px;
+      margin: 1px 0 0;
+      accent-color: var(--primary);
+      flex: 0 0 auto;
+    }
+
+    .download-hint {
+      margin: -5px 0 0;
+      color: var(--ink-subtle);
+      font-size: 10px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .download-hint.is-ready {
+      color: var(--success);
+    }
+
+    .report-link-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .complete-wrap {
+      min-height: 67vh;
+      display: grid;
+      place-items: center;
+      padding: 34px 0 76px;
+    }
+
+    .complete-card {
+      width: min(760px, 100%);
+      padding: clamp(24px, 5vw, 44px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    .success-ring {
+      width: 76px;
+      height: 76px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border: 1px solid color-mix(in srgb, var(--success) 25%, transparent);
+      border-radius: 50%;
+      background: var(--success-soft);
+      color: var(--success);
+      box-shadow: 0 0 0 10px color-mix(in srgb, var(--success) 6%, transparent);
+    }
+
+    .success-ring .icon {
+      width: 34px;
+      height: 34px;
+      stroke-width: 2;
+    }
+
+    .complete-card h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 3vw, 2.3rem);
+      letter-spacing: -0.04em;
+    }
+
+    .complete-card > p {
+      margin: 0 auto 22px;
+      max-width: 55ch;
+      color: var(--ink-muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .complete-file {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 490px;
+      margin: 0 auto 18px;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface-muted);
+      text-align: left;
+    }
+
+    .complete-file strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+
+    .complete-file span {
+      display: block;
+      margin-top: 2px;
+      color: var(--ink-subtle);
+      font-size: 10px;
+    }
+
+    .complete-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 24px;
+    }
+
+    .next-steps {
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface-muted);
+      text-align: left;
+    }
+
+    .next-steps h2 {
+      margin: 0 0 11px;
+      font-size: 13px;
+    }
+
+    .next-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: nextstep;
+    }
+
+    .next-grid li {
+      position: relative;
+      padding-left: 25px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      line-height: 1.5;
+      counter-increment: nextstep;
+    }
+
+    .next-grid li::before {
+      content: counter(nextstep);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 17px;
+      height: 17px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 9px;
+      font-weight: 750;
+    }
+
+    .complete-warning {
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface-muted) 78%, transparent);
+      padding: 25px 0;
+      color: var(--ink-subtle);
+      font-size: 11px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-copy {
+      max-width: 66ch;
+      line-height: 1.55;
+    }
+
+    .footer-copy strong {
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 15px;
+      align-items: center;
+    }
+
+    .footer-links a {
+      color: var(--ink-muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 100;
+      transform: translateX(-50%);
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-lg);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 1020px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr) minmax(345px, 0.9fr);
+        gap: 34px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.3rem, 5vw, 3.1rem);
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .review-layout,
+      .report-layout {
+        grid-template-columns: minmax(0, 1fr) 300px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding-top: 32px;
+      }
+
+      .hero h1 {
+        max-width: 14ch;
+      }
+
+      .hero-card {
+        max-width: 620px;
+      }
+
+      .review-layout,
+      .report-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .download-panel {
+        position: static;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .report-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .next-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: calc(100% - 24px);
+      }
+
+      .prototype-inner {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+        padding: 8px 0;
+      }
+
+      .prototype-copy span:not(.prototype-dot) {
+        font-size: 11px;
+      }
+
+      .prototype-nav {
+        width: 100%;
+      }
+
+      .prototype-nav button {
+        flex: 1;
+      }
+
+      .header-inner {
+        min-height: 64px;
+      }
+
+      .brand-text strong {
+        font-size: 12px;
+      }
+
+      .brand-text small {
+        font-size: 9px;
+      }
+
+      .privacy-details summary {
+        padding: 6px 9px;
+      }
+
+      .privacy-details summary .privacy-label {
+        display: none;
+      }
+
+      .stepper-wrap {
+        padding-top: 18px;
+      }
+
+      .step:not(.is-active) .step-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .step.is-active .step-label {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        clip: auto;
+        white-space: nowrap;
+      }
+
+      .step + .step::before {
+        margin: 0 7px;
+      }
+
+      .screen {
+        padding-top: 20px;
+      }
+
+      .hero {
+        padding-top: 20px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.2rem, 11vw, 3rem);
+      }
+
+      .lead {
+        font-size: 1rem;
+      }
+
+      .trust-list {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 24px;
+      }
+
+      .trust-item {
+        max-width: none;
+      }
+
+      .hero-card {
+        padding: 14px;
+        border-radius: 18px;
+      }
+
+      .dropzone {
+        padding: 32px 15px 24px;
+      }
+
+      .screen-head {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .screen-head > .btn,
+      .screen-head > .screen-head-action {
+        align-self: stretch;
+      }
+
+      .file-bar {
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+
+      .file-bar .btn {
+        margin-left: 48px;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .mapping-table,
+      .mapping-table tbody,
+      .mapping-table tr,
+      .mapping-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .mapping-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+
+      .mapping-table tr {
+        padding: 13px 15px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .mapping-table tbody tr:last-child {
+        border-bottom: 0;
+      }
+
+      .mapping-table td {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+        padding: 5px 0;
+        border: 0;
+      }
+
+      .mapping-table td::before {
+        content: attr(data-label);
+        color: var(--ink-subtle);
+        font-size: 9px;
+        font-weight: 750;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .mapping-table td[data-label="Status"] {
+        padding-top: 9px;
+      }
+
+      .mapping-foot {
+        padding-inline: 15px;
+      }
+
+      .mapping-alert {
+        margin-inline: 15px;
+      }
+
+      .report-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .report-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .filter-group {
+        width: 100%;
+      }
+
+      .filter-group button {
+        flex: 1;
+      }
+
+      .action-bar {
+        align-items: stretch;
+        flex-direction: column-reverse;
+        gap: 12px;
+      }
+
+      .action-bar .btn {
+        width: 100%;
+      }
+
+      .next-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .complete-actions {
+        flex-direction: column;
+      }
+
+      .complete-actions .btn {
+        width: 100%;
+      }
+
+      .toast {
+        width: calc(100% - 24px);
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="icon-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+      </symbol>
+      <symbol id="icon-shield-check" viewBox="0 0 24 24">
+        <path d="M12 3 19 6v5c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3Z"></path>
+        <path d="m9 12 2 2 4-4"></path>
+      </symbol>
+      <symbol id="icon-file" viewBox="0 0 24 24">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"></path>
+        <path d="M14 3v5h5"></path>
+        <path d="M8 13h8M8 17h5"></path>
+      </symbol>
+      <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14"></path>
+        <path d="m13 6 6 6-6 6"></path>
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="m5 12 4 4L19 6"></path>
+      </symbol>
+      <symbol id="icon-alert-triangle" viewBox="0 0 24 24">
+        <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
+        <path d="M12 9v4M12 17h.01"></path>
+      </symbol>
+      <symbol id="icon-x-circle" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="m15 9-6 6M9 9l6 6"></path>
+      </symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24">
+        <path d="M12 3v12"></path>
+        <path d="m7 10 5 5 5-5"></path>
+        <path d="M5 21h14"></path>
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"></path>
+      </symbol>
+      <symbol id="icon-sliders" viewBox="0 0 24 24">
+        <path d="M4 6h7M15 6h5M4 12h3M11 12h9M4 18h9M17 18h3"></path>
+        <circle cx="13" cy="6" r="2"></circle>
+        <circle cx="9" cy="12" r="2"></circle>
+        <circle cx="15" cy="18" r="2"></circle>
+      </symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4"></circle>
+        <path d="M4 21a8 8 0 0 1 16 0"></path>
+      </symbol>
+      <symbol id="icon-wifi" viewBox="0 0 24 24">
+        <path d="M2.5 8.5a15 15 0 0 1 19 0M5.5 12a10.5 10.5 0 0 1 13 0M8.5 15.5a6 6 0 0 1 7 0"></path>
+        <path d="M12 19h.01"></path>
+      </symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 11v5M12 8h.01"></path>
+      </symbol>
+      <symbol id="icon-package" viewBox="0 0 24 24">
+        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"></path>
+        <path d="m4 7.5 8 4.5 8-4.5M12 12v9"></path>
+      </symbol>
+      <symbol id="icon-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.5"></circle>
+        <path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path>
+        <path d="M16 5.2a3.5 3.5 0 0 1 0 5.6M18 14.2a6.5 6.5 0 0 1 3.5 5.8"></path>
+      </symbol>
+      <symbol id="icon-key" viewBox="0 0 24 24">
+        <circle cx="8" cy="15" r="4"></circle>
+        <path d="m11 12 8-8M16 7l2 2M18 5l2 2"></path>
+      </symbol>
+      <symbol id="icon-rotate" viewBox="0 0 24 24">
+        <path d="M21 12a9 9 0 1 1-2.6-6.4"></path>
+        <path d="M21 4v5h-5"></path>
+      </symbol>
+      <symbol id="icon-external" viewBox="0 0 24 24">
+        <path d="M14 4h6v6M20 4l-9 9"></path>
+        <path d="M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"></path>
+      </symbol>
+      <symbol id="icon-server-off" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="6" rx="2"></rect>
+        <rect x="3" y="14" width="18" height="6" rx="2"></rect>
+        <path d="M7 7h.01M7 17h.01M3 3l18 18"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="prototype-bar">
+    <div class="shell prototype-inner">
+      <div class="prototype-copy">
+        <span class="prototype-dot" aria-hidden="true"></span>
+        <strong>UI prototype</strong>
+        <span>Demo data only. No files are processed or uploaded.</span>
+      </div>
+      <div class="prototype-nav" role="group" aria-label="Preview screen">
+        <button type="button" data-goto="open" aria-pressed="true">Open</button>
+        <button type="button" data-goto="review" aria-pressed="false">Map</button>
+        <button type="button" data-goto="report" aria-pressed="false">Report</button>
+        <button type="button" data-goto="complete" aria-pressed="false">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#main">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect x="3.5" y="5.5" width="14" height="14" rx="4" stroke="currentColor" stroke-width="2"></rect>
+            <rect x="22.5" y="20.5" width="14" height="14" rx="4" stroke="currentColor" stroke-width="2"></rect>
+            <path d="M20 12.5h9m0 0-3-3m3 3-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>pfSense <span class="brand-arrow">→</span> OPNsense</strong>
+          <small>Config Converter</small>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <details class="privacy-details">
+          <summary>
+            <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+            <span class="privacy-label">Processed locally</span>
+          </summary>
+          <div class="privacy-popover">
+            <h3>Nothing leaves this browser</h3>
+            <p>Your configuration is processed in this tab. The site has no upload endpoint, analytics, or server-side storage.</p>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg> No upload or server-side conversion</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-server-off"></use></svg> No database, cookies, or local storage</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#icon-wifi"></use></svg> Works offline after the page loads</li>
+            </ul>
+          </div>
+        </details>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <div class="stepper-wrap">
+      <ol class="stepper" aria-label="Conversion progress">
+        <li class="step is-active" data-step="0" aria-current="step">
+          <span class="step-num"><span class="step-index">1</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span>
+          <span class="step-label">Open</span>
+        </li>
+        <li class="step" data-step="1">
+          <span class="step-num"><span class="step-index">2</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span>
+          <span class="step-label">Map</span>
+        </li>
+        <li class="step" data-step="2">
+          <span class="step-num"><span class="step-index">3</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span>
+          <span class="step-label">Convert</span>
+        </li>
+        <li class="step" data-step="3">
+          <span class="step-num"><span class="step-index">4</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span>
+          <span class="step-label">Review &amp; download</span>
+        </li>
+      </ol>
+    </div>
+
+    <!-- Open -->
+    <section class="screen" data-screen="open">
+      <div class="hero">
+        <div>
+          <span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg> Browser-only migration</span>
+          <h1>A safer path from <span class="accent">pfSense</span> to <span class="accent">OPNsense</span>.</h1>
+          <p class="lead">Open a pfSense <span class="mono">config.xml</span>, review what can be transferred, and download an OPNsense-ready backup. The file never leaves your browser.</p>
+
+          <ul class="trust-list" aria-label="Privacy and availability benefits">
+            <li class="trust-item">
+              <span class="trust-icon"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg></span>
+              <div><strong>Stays local</strong><span>Processed in this tab, never uploaded.</span></div>
+            </li>
+            <li class="trust-item">
+              <span class="trust-icon"><svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg></span>
+              <div><strong>No account</strong><span>No sign-in, tracking, or analytics.</span></div>
+            </li>
+            <li class="trust-item">
+              <span class="trust-icon"><svg class="icon" aria-hidden="true"><use href="#icon-wifi"></use></svg></span>
+              <div><strong>Works offline</strong><span>After the app shell has loaded.</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-card">
+          <div class="card-head">
+            <h2>Open configuration</h2>
+            <span class="local-badge"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg> Stays on device</span>
+          </div>
+
+          <div class="dropzone" id="dropzone">
+            <div id="dropzone-empty">
+              <div class="dropzone-icon"><svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg></div>
+              <h2>Drop your pfSense <code>config.xml</code> here</h2>
+              <p>or select a file from this device</p>
+              <button class="btn btn-primary" id="select-file" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg>
+                Select configuration
+              </button>
+              <p class="file-limit">XML only · 32 MiB max</p>
+              <input class="sr-only" id="file-input" type="file" accept=".xml,text/xml,application/xml" aria-label="Select pfSense configuration file" tabindex="-1">
+            </div>
+
+            <div class="selected-file" id="dropzone-selected" hidden>
+              <span class="file-glyph"><svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg></span>
+              <div class="file-info">
+                <strong id="selected-name">config.xml</strong>
+                <span id="selected-meta">Read locally · no upload</span>
+              </div>
+              <button class="btn btn-primary" type="button" data-goto="review">Continue</button>
+            </div>
+          </div>
+
+          <div class="local-note">
+            <svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg>
+            <span>No upload. No server copy. No trace. Closing or clearing this tab discards the file.</span>
+          </div>
+
+          <div class="sample-row">
+            <button class="link-button" type="button" data-goto="review">Preview the prototype with sample data <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="below-hero">
+        <div class="section-heading">
+          <div>
+            <h2>Built for a careful migration</h2>
+            <p>Inspect first, resolve the risky parts, then export.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <article class="info-card">
+            <div class="info-card-top">
+              <span class="info-card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-sliders"></use></svg></span>
+              <span class="info-card-index">01 / INSPECT</span>
+            </div>
+            <h3>See what transfers</h3>
+            <p>Source version, interfaces, rules, aliases, certificates, and unsupported packages are summarized before conversion.</p>
+          </article>
+          <article class="info-card">
+            <div class="info-card-top">
+              <span class="info-card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></span>
+              <span class="info-card-index">02 / MAP</span>
+            </div>
+            <h3>Confirm every NIC</h3>
+            <p>Match pfSense interfaces to the target OPNsense hardware. Duplicate or missing mappings block conversion.</p>
+          </article>
+          <article class="info-card">
+            <div class="info-card-top">
+              <span class="info-card-icon"><svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg></span>
+              <span class="info-card-index">03 / EXPORT</span>
+            </div>
+            <h3>Review, then download</h3>
+            <p>A compatibility report explains omissions and warnings. The download stays disabled until required review is complete.</p>
+          </article>
+        </div>
+
+        <div class="version-strip">
+          <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+          <span>Source baseline <span class="mono">pfSense CE 2.7.x - 2.8.x</span></span>
+          <span class="sep" aria-hidden="true"></span>
+          <span>Target baseline <span class="mono">OPNsense 26.7.x</span></span>
+          <span class="sep" aria-hidden="true"></span>
+          <span>Other versions are reported as not validated.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Review -->
+    <section class="screen" data-screen="review" hidden>
+      <div class="screen-head">
+        <div>
+          <span class="eyebrow">Step 2 of 4</span>
+          <h1>Review source and map interfaces</h1>
+          <p>Confirm the detected configuration and choose the target NIC for each logical interface. This is the highest-risk part of a firewall migration.</p>
+        </div>
+        <button class="btn btn-secondary screen-head-action" type="button" data-goto="open">
+          <svg class="icon" aria-hidden="true"><use href="#icon-rotate"></use></svg>
+          Change file
+        </button>
+      </div>
+
+      <div class="file-bar">
+        <span class="file-glyph"><svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg></span>
+        <div class="file-meta">
+          <strong>config.xml</strong>
+          <span>284 KB · pfSense CE 2.7.2 · XML parsed locally</span>
+        </div>
+        <span class="badge badge-success"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg> Read locally</span>
+        <button class="btn btn-ghost" type="button" data-goto="open">Change</button>
+      </div>
+
+      <div class="summary-grid" role="group" aria-label="Source configuration summary">
+        <div class="stat"><strong>4</strong><span>Interfaces</span></div>
+        <div class="stat"><strong>3</strong><span>VLANs</span></div>
+        <div class="stat"><strong>42</strong><span>Firewall rules</span></div>
+        <div class="stat"><strong>12</strong><span>Aliases</span></div>
+        <div class="stat"><strong>18</strong><span>DHCP reservations</span></div>
+        <div class="stat is-warning"><strong>2</strong><span>Unsupported packages</span></div>
+      </div>
+
+      <div class="review-layout">
+        <section class="panel" aria-labelledby="mapping-title">
+          <div class="panel-head">
+            <div>
+              <h2 id="mapping-title">Interface mapping</h2>
+              <p>Match each source NIC to the target system. Every row must be confirmed.</p>
+            </div>
+            <span class="badge badge-success" id="mapping-summary">4 of 4 mapped</span>
+          </div>
+          <div class="table-wrap">
+            <table class="mapping-table">
+              <thead>
+                <tr>
+                  <th scope="col">Logical</th>
+                  <th scope="col">Source NIC</th>
+                  <th scope="col">Target NIC</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="Logical"><span class="mapping-name">WAN</span></td>
+                  <td data-label="Source NIC"><span class="mapping-source">em0</span></td>
+                  <td data-label="Target NIC"><input class="nic-input" type="text" value="igb0" aria-label="Target NIC for WAN" data-interface="wan"></td>
+                  <td data-label="Status"><span class="badge badge-success map-status">Mapped</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Logical"><span class="mapping-name">LAN</span></td>
+                  <td data-label="Source NIC"><span class="mapping-source">em1</span></td>
+                  <td data-label="Target NIC"><input class="nic-input" type="text" value="igb1" aria-label="Target NIC for LAN" data-interface="lan"></td>
+                  <td data-label="Status"><span class="badge badge-success map-status">Mapped</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Logical"><span class="mapping-name">OPT1</span></td>
+                  <td data-label="Source NIC"><span class="mapping-source">igb2.20</span></td>
+                  <td data-label="Target NIC"><input class="nic-input" type="text" value="igb2.20" aria-label="Target NIC for OPT1" data-interface="opt1"></td>
+                  <td data-label="Status"><span class="badge badge-success map-status">Mapped</span></td>
+                </tr>
+                <tr>
+                  <td data-label="Logical"><span class="mapping-name">OPT2</span></td>
+                  <td data-label="Source NIC"><span class="mapping-source">igb3</span></td>
+                  <td data-label="Target NIC"><input class="nic-input" type="text" value="igb3" aria-label="Target NIC for OPT2" data-interface="opt2"></td>
+                  <td data-label="Status"><span class="badge badge-success map-status">Mapped</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mapping-alert" id="mapping-alert" role="alert" hidden>Two interfaces cannot use the same target NIC. Correct the duplicate mapping before converting.</div>
+          <div class="mapping-foot">
+            <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+            <span>VLAN parent interfaces follow their parent mapping. Interface names can be checked from the OPNsense console.</span>
+          </div>
+        </section>
+
+        <aside aria-label="Mapping guidance">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Conversion target</h3>
+                <p>Choose the OPNsense release for this backup.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <label class="field">
+                <span>Target version</span>
+                <select class="select">
+                  <option>OPNsense 26.7.x</option>
+                  <option>OPNsense 26.1.x - best effort</option>
+                </select>
+              </label>
+
+              <div class="meta-list">
+                <div class="meta-row"><span>Source version</span><span class="mono">2.7.2</span></div>
+                <div class="meta-row"><span>Source check</span><span class="badge badge-success">Supported</span></div>
+                <div class="meta-row"><span>Packages</span><span class="badge badge-warning">2 flagged</span></div>
+              </div>
+
+              <div class="callout callout-warning review-callout">
+                <svg class="icon" aria-hidden="true"><use href="#icon-alert-triangle"></use></svg>
+                <span><strong>Keep console access.</strong> Restoring a configuration can change network connectivity. Have a recovery path before importing.</span>
+              </div>
+
+              <div class="interface-help-row">
+                <button class="link-button" type="button" id="interface-help">Where do I find target interface names?</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel aside-panel">
+            <div class="panel-head">
+              <div>
+                <h3>Local checks</h3>
+              </div>
+            </div>
+            <div class="panel-body">
+              <ul class="check-list">
+                <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg><span>XML parsed in this browser</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg><span>pfSense root element confirmed</span></li>
+                <li><svg class="icon warning" aria-hidden="true"><use href="#icon-alert-triangle"></use></svg><span>2 packages will not be migrated</span></li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="action-bar">
+        <div class="action-note">
+          <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+          <span>Conversion runs entirely in this browser. No configuration data is transmitted.</span>
+        </div>
+        <button class="btn btn-primary" id="convert-button" type="button">
+          Convert configuration
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Converting -->
+    <section class="screen" data-screen="converting" hidden>
+      <div class="convert-wrap">
+        <div class="convert-card">
+          <div class="spinner" aria-hidden="true"></div>
+          <h1>Converting configuration</h1>
+          <p>Everything is happening locally in this browser. Nothing is being uploaded.</p>
+
+          <progress class="progress-track" max="100" value="68" aria-label="Conversion progress">68%</progress>
+          <div class="progress-meta"><span>Checking references</span><span>68%</span></div>
+
+          <ol class="stage-list">
+            <li class="is-done"><span class="stage-marker"><span class="stage-index">1</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><span>Validate source</span></li>
+            <li class="is-done"><span class="stage-marker"><span class="stage-index">2</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><span>Map interfaces</span></li>
+            <li class="is-done"><span class="stage-marker"><span class="stage-index">3</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><span>Convert sections</span></li>
+            <li class="is-active"><span class="stage-marker"><span class="stage-index">4</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><span>Check references</span></li>
+            <li><span class="stage-marker"><span class="stage-index">5</span><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></span><span>Build XML</span></li>
+          </ol>
+
+          <button class="btn btn-secondary" type="button" data-goto="review">Cancel conversion</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Report -->
+    <section class="screen" data-screen="report" hidden>
+      <div class="screen-head">
+        <div>
+          <span class="eyebrow">Step 4 of 4</span>
+          <h1>Review the conversion</h1>
+          <p>The OPNsense file is ready, but several items need manual follow-up. Review the warnings before downloading.</p>
+        </div>
+        <button class="btn btn-ghost screen-head-action" type="button" data-goto="open">
+          <svg class="icon" aria-hidden="true"><use href="#icon-rotate"></use></svg>
+          Start over
+        </button>
+      </div>
+
+      <div class="readiness is-warning" role="status">
+        <span class="readiness-icon"><svg class="icon" aria-hidden="true"><use href="#icon-alert-triangle"></use></svg></span>
+        <div class="readiness-body">
+          <strong>Ready with warnings</strong>
+          <p>The file can be imported, but 7 items need review. Three firewall rules were disabled to prevent broken references.</p>
+        </div>
+        <span class="badge badge-warning">7 items</span>
+      </div>
+
+      <div class="report-metrics" role="group" aria-label="Conversion totals">
+        <div class="metric"><strong>42</strong><span>Rules converted</span></div>
+        <div class="metric is-warning"><strong>3</strong><span>Rules disabled</span></div>
+        <div class="metric"><strong>18</strong><span>DHCP reservations</span></div>
+        <div class="metric"><strong>12</strong><span>Aliases migrated</span></div>
+      </div>
+
+      <div class="report-layout">
+        <section aria-labelledby="report-title">
+          <div class="report-toolbar">
+            <h2 id="report-title" class="report-title">Compatibility report</h2>
+            <div class="filter-group" role="group" aria-label="Filter report">
+              <button type="button" aria-pressed="true">All 7</button>
+              <button type="button" aria-pressed="false">Warnings 5</button>
+              <button type="button" aria-pressed="false">Info 2</button>
+            </div>
+          </div>
+
+          <div class="issue-list">
+            <article class="issue">
+              <span class="issue-icon"><svg class="icon" aria-hidden="true"><use href="#icon-package"></use></svg></span>
+              <div class="issue-body">
+                <div class="issue-title-row"><h3>Packages are not migrated</h3><span class="badge badge-warning">2 packages</span></div>
+                <p>pfBlockerNG and Suricata were detected. Package configuration is intentionally not transferred.</p>
+                <span class="issue-impact"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg> Reinstall and configure on OPNsense after import.</span>
+              </div>
+            </article>
+
+            <article class="issue">
+              <span class="issue-icon"><svg class="icon" aria-hidden="true"><use href="#icon-key"></use></svg></span>
+              <div class="issue-body">
+                <div class="issue-title-row"><h3>Users need a password reset</h3><span class="badge badge-warning">4 users</span></div>
+                <p>Local user names and group membership were mapped, but passwords and API keys were excluded.</p>
+                <span class="issue-impact"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg> Reset credentials after restoring the configuration.</span>
+              </div>
+            </article>
+
+            <article class="issue">
+              <span class="issue-icon"><svg class="icon" aria-hidden="true"><use href="#icon-alert-triangle"></use></svg></span>
+              <div class="issue-body">
+                <div class="issue-title-row"><h3>3 firewall rules were disabled</h3><span class="badge badge-warning">3 rules</span></div>
+                <p>These rules reference traffic-shaping queues that have no target mapping. They were disabled instead of emitted with broken references.</p>
+                <span class="issue-impact"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg> Recreate the shaper or update the rules after import.</span>
+              </div>
+            </article>
+
+            <article class="issue">
+              <span class="issue-icon"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg></span>
+              <div class="issue-body">
+                <div class="issue-title-row"><h3>OpenVPN needs validation</h3><span class="badge badge-warning">1 server · 3 clients</span></div>
+                <p>Common certificate-based settings were mapped. Tunnel behavior and certificate references should be tested after restore.</p>
+                <span class="issue-impact"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg> Test from a non-production client.</span>
+              </div>
+            </article>
+
+            <article class="issue">
+              <span class="issue-icon"><svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg></span>
+              <div class="issue-body">
+                <div class="issue-title-row"><h3>Generated file contains secrets</h3><span class="badge badge-warning">Sensitive</span></div>
+                <p>Two certificate private keys and one pre-shared key are included. The report does not display their values.</p>
+                <span class="issue-impact"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg> Store and transfer the downloaded file securely.</span>
+              </div>
+            </article>
+
+            <article class="issue">
+              <span class="issue-icon"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg></span>
+              <div class="issue-body">
+                <div class="issue-title-row"><h3>DHCP leases are not migrated</h3><span class="badge badge-neutral">Information</span></div>
+                <p>18 static mappings were converted. Active leases, ARP entries, and firewall states are runtime data and are not part of the backup.</p>
+                <span class="issue-impact"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg> Clients will acquire new leases after cutover.</span>
+              </div>
+            </article>
+
+            <article class="issue">
+              <span class="issue-icon"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg></span>
+              <div class="issue-body">
+                <div class="issue-title-row"><h3>Interface mapping changed</h3><span class="badge badge-neutral">Information</span></div>
+                <p>Source NIC <span class="mono">em0</span> was mapped to target NIC <span class="mono">igb0</span>. Verify the assignment from the OPNsense console if connectivity is lost.</p>
+                <span class="issue-impact"><svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg> Keep console access available during restore.</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <aside class="download-panel" aria-label="Download options">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Your OPNsense file</h3>
+                <p>Generated locally in this browser.</p>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="download-file">
+                <span class="file-glyph"><svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg></span>
+                <div>
+                  <strong>config-fw01-20261212-143000.xml</strong>
+                  <span>312 KB · target 26.7.x</span>
+                </div>
+              </div>
+
+              <div class="callout callout-danger">
+                <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+                <span><strong>Contains sensitive material.</strong> The file can include private keys, credentials, and pre-shared keys. Store it securely.</span>
+              </div>
+
+              <label class="check">
+                <input type="checkbox" id="warning-ack">
+                <span>I reviewed the warnings and understand this file contains sensitive material.</span>
+              </label>
+
+              <button class="btn btn-primary btn-block" id="download-button" type="button" disabled aria-describedby="download-hint">
+                <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+                Download OPNsense config.xml
+              </button>
+              <p class="download-hint" id="download-hint">Acknowledge the warnings to enable download.</p>
+
+              <div class="report-link-row">
+                <button class="link-button" type="button" data-goto="open">Start over and clear session</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Complete -->
+    <section class="screen" data-screen="complete" hidden>
+      <div class="complete-wrap">
+        <div class="complete-card">
+          <div class="success-ring"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg></div>
+          <h1>Configuration generated</h1>
+          <p>Your OPNsense configuration was created locally. Nothing was sent to a server.</p>
+
+          <div class="complete-file">
+            <span class="file-glyph"><svg class="icon" aria-hidden="true"><use href="#icon-file"></use></svg></span>
+            <div>
+              <strong>config-fw01-20261212-143000.xml</strong>
+              <span>312 KB · OPNsense 26.7.x · downloaded at 14:30</span>
+            </div>
+            <span class="badge badge-success ml-auto">Local</span>
+          </div>
+
+          <div class="complete-actions">
+            <button class="btn btn-primary" type="button" id="download-again">
+              <svg class="icon" aria-hidden="true"><use href="#icon-download"></use></svg>
+              Download again
+            </button>
+            <button class="btn btn-secondary" type="button" data-goto="open">
+              <svg class="icon" aria-hidden="true"><use href="#icon-rotate"></use></svg>
+              Start over
+            </button>
+          </div>
+
+          <div class="next-steps">
+            <h2>Next steps</h2>
+            <ol class="next-grid">
+              <li>Back up the current OPNsense configuration before restoring anything.</li>
+              <li>Restore this file through <strong>System → Configuration → Backups</strong>.</li>
+              <li>Keep console access available in case interface mapping needs correction.</li>
+              <li>Validate interfaces, firewall rules, NAT, VPNs, and certificates before production use.</li>
+            </ol>
+          </div>
+
+          <div class="callout callout-warning complete-warning">
+            <svg class="icon" aria-hidden="true"><use href="#icon-alert-triangle"></use></svg>
+            <span><strong>Test before cutover.</strong> This is a migration aid, not a guarantee. Keep the original pfSense system available until the OPNsense installation is validated.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-copy">
+        <strong>pfSense to OPNsense Config Converter - UI prototype.</strong><br>
+        Demo data only. No file is parsed, converted, or transmitted. The production app is specified as a static, browser-only tool with no server-side storage.
+      </div>
+      <div class="footer-links">
+        <a href="../SPECIFICATION.md">Specification</a>
+        <a href="UI-DESIGN.md">UI design</a>
+        <a href="../README.md">README</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const root = document.documentElement;
+      const screens = Array.from(document.querySelectorAll("[data-screen]"));
+      const steps = Array.from(document.querySelectorAll(".step"));
+      const previewButtons = Array.from(document.querySelectorAll(".prototype-nav button"));
+      const stageForScreen = { open: 0, review: 1, converting: 2, report: 3, complete: 3 };
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let convertTimer = null;
+      let toastTimer = null;
+
+      function setScreen(name) {
+        if (!stageForScreen.hasOwnProperty(name)) return;
+
+        if (name !== "converting" && convertTimer) {
+          window.clearTimeout(convertTimer);
+          convertTimer = null;
+        }
+
+        screens.forEach((screen) => {
+          screen.hidden = screen.dataset.screen !== name;
+        });
+
+        const stage = stageForScreen[name];
+        const isComplete = name === "complete";
+
+        steps.forEach((step, index) => {
+          const isDone = index < stage || (isComplete && index <= stage);
+          const isActive = index === stage && !isComplete;
+          step.classList.toggle("is-done", isDone);
+          step.classList.toggle("is-active", isActive);
+          if (isActive) {
+            step.setAttribute("aria-current", "step");
+          } else {
+            step.removeAttribute("aria-current");
+          }
+        });
+
+        previewButtons.forEach((button) => {
+          const target = button.dataset.goto;
+          const selected = target === name || (name === "converting" && target === "report");
+          button.setAttribute("aria-pressed", String(selected));
+        });
+
+        window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+      }
+
+      document.querySelectorAll("[data-goto]").forEach((button) => {
+        button.addEventListener("click", () => setScreen(button.dataset.goto));
+      });
+
+      document.querySelectorAll(".filter-group button").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".filter-group button").forEach((item) => {
+            item.setAttribute("aria-pressed", String(item === button));
+          });
+        });
+      });
+
+      const fileInput = document.getElementById("file-input");
+      const selectFile = document.getElementById("select-file");
+      const dropzone = document.getElementById("dropzone");
+      const dropzoneEmpty = document.getElementById("dropzone-empty");
+      const dropzoneSelected = document.getElementById("dropzone-selected");
+      const selectedName = document.getElementById("selected-name");
+      const selectedMeta = document.getElementById("selected-meta");
+
+      function showSelectedFile(file) {
+        if (!file) return;
+        const sizeKb = Math.max(1, Math.round(file.size / 1024));
+        selectedName.textContent = file.name;
+        selectedMeta.textContent = sizeKb + " KB · read locally · no upload";
+        dropzoneEmpty.hidden = true;
+        dropzoneSelected.hidden = false;
+      }
+
+      if (selectFile) {
+        selectFile.addEventListener("click", () => fileInput.click());
+      }
+
+      if (fileInput) {
+        fileInput.addEventListener("change", () => {
+          showSelectedFile(fileInput.files && fileInput.files[0]);
+        });
+      }
+
+      if (dropzone) {
+        ["dragenter", "dragover"].forEach((eventName) => {
+          dropzone.addEventListener(eventName, (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.add("is-dragging");
+          });
+        });
+
+        ["dragleave", "drop"].forEach((eventName) => {
+          dropzone.addEventListener(eventName, (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.remove("is-dragging");
+          });
+        });
+
+        dropzone.addEventListener("drop", (event) => {
+          const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+          showSelectedFile(file);
+        });
+      }
+
+      const convertButton = document.getElementById("convert-button");
+      const nicInputs = Array.from(document.querySelectorAll(".nic-input"));
+      const mappingAlert = document.getElementById("mapping-alert");
+      const mappingSummary = document.getElementById("mapping-summary");
+
+      function validateMappings() {
+        const counts = new Map();
+        nicInputs.forEach((input) => {
+          const value = input.value.trim();
+          if (!value) return;
+          counts.set(value, (counts.get(value) || 0) + 1);
+        });
+
+        let invalid = false;
+
+        nicInputs.forEach((input) => {
+          const value = input.value.trim();
+          const duplicate = value && counts.get(value) > 1;
+          const bad = !value || duplicate;
+          input.setAttribute("aria-invalid", String(Boolean(bad)));
+
+          const status = input.closest("tr").querySelector(".map-status");
+          if (!status) return;
+
+          if (bad) {
+            invalid = true;
+            status.textContent = duplicate ? "Duplicate" : "Required";
+            status.className = "badge badge-danger map-status";
+          } else {
+            status.textContent = "Mapped";
+            status.className = "badge badge-success map-status";
+          }
+        });
+
+        mappingAlert.hidden = !invalid;
+        if (invalid) {
+          mappingSummary.textContent = "Needs attention";
+          mappingSummary.className = "badge badge-danger";
+        } else {
+          mappingSummary.textContent = "4 of 4 mapped";
+          mappingSummary.className = "badge badge-success";
+        }
+
+        convertButton.disabled = invalid;
+        convertButton.title = invalid ? "Resolve interface mapping issues before converting." : "";
+      }
+
+      nicInputs.forEach((input) => input.addEventListener("input", validateMappings));
+
+      if (convertButton) {
+        convertButton.addEventListener("click", () => {
+          if (convertButton.disabled) return;
+          setScreen("converting");
+          convertTimer = window.setTimeout(() => {
+            convertTimer = null;
+            setScreen("report");
+          }, 1500);
+        });
+      }
+
+      const warningAck = document.getElementById("warning-ack");
+      const downloadButton = document.getElementById("download-button");
+      const downloadHint = document.getElementById("download-hint");
+
+      if (warningAck && downloadButton) {
+        warningAck.addEventListener("change", () => {
+          downloadButton.disabled = !warningAck.checked;
+          downloadHint.textContent = warningAck.checked
+            ? "Ready. The file will be created locally."
+            : "Acknowledge the warnings to enable download.";
+          downloadHint.classList.toggle("is-ready", warningAck.checked);
+        });
+
+        downloadButton.addEventListener("click", () => {
+          if (downloadButton.disabled) return;
+          setScreen("complete");
+        });
+      }
+
+      const themeToggle = document.getElementById("theme-toggle");
+      if (themeToggle) {
+        themeToggle.addEventListener("click", () => {
+          const isDark = root.dataset.theme === "dark";
+          root.dataset.theme = isDark ? "light" : "dark";
+          themeToggle.setAttribute("aria-pressed", String(!isDark));
+          themeToggle.setAttribute("aria-label", isDark ? "Switch to dark theme" : "Switch to light theme");
+        });
+      }
+
+      const previewParams = new URLSearchParams(window.location.search);
+      if (previewParams.get("theme") === "dark") {
+        root.dataset.theme = "dark";
+        if (themeToggle) {
+          themeToggle.setAttribute("aria-pressed", "true");
+          themeToggle.setAttribute("aria-label", "Switch to light theme");
+        }
+      }
+
+      const interfaceHelp = document.getElementById("interface-help");
+      const toast = document.getElementById("toast");
+
+      function showToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.hidden = false;
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toast.hidden = true;
+        }, 3600);
+      }
+
+      if (interfaceHelp) {
+        interfaceHelp.addEventListener("click", () => {
+          showToast("Prototype only: check interface names from the OPNsense console.");
+        });
+      }
+
+      const downloadAgain = document.getElementById("download-again");
+      if (downloadAgain) {
+        downloadAgain.addEventListener("click", () => {
+          showToast("Prototype only: no configuration file was created.");
+        });
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        const details = document.querySelector(".privacy-details");
+        if (details) details.open = false;
+        if (toast) toast.hidden = true;
+      });
+
+      validateMappings();
+
+      const requestedScreen = previewParams.get("screen");
+      setScreen(stageForScreen.hasOwnProperty(requestedScreen) ? requestedScreen : "open");
+    })();
+  </script>
+</body>
+</html>
